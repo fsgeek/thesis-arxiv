@@ -1,0 +1,193 @@
+\begin{figure}[!tbp]
+  \caption[Collector/Recorder Pipeline]{\system Collector/Recorder Pipeline: The diagram illustrates the modular data ingestion architecture of the Unified Personal Index. Collectors gather data from diverse sources with source-specific formats, while recorders normalize and persist this data with semantic UUID mappings. Three communication patterns (direct transfer, queue-based, and batch file) enable flexible integration. Red dashed lines indicate which communication pattern each collector typically uses. The data provider pattern (purple-green dashed outline) shows where collectors and recorders are tightly coupled for certain sources. All normalized data is stored in ArangoDB with both the original compressed content and semantically-mapped fields.}
+  \label{fig:collector-recorder-pipeline}
+  \centering
+  \resizebox{0.9\textwidth}{!}{%
+    \begin{tikzpicture}[
+      node distance=1.5cm and 2.5cm,
+      box/.style={
+        draw=darkblue,
+        fill=lightblue!30,
+        rounded corners,
+        minimum width=2.8cm,
+        minimum height=1.2cm,
+        align=center,
+        font=\small\bfseries,
+        drop shadow={shadow xshift=1pt, shadow yshift=-1pt, opacity=0.3}
+      },
+      data_source/.style={
+        box,
+        fill=gray!20,
+        draw=gray!70!black,
+      },
+      collector/.style={
+        box,
+        fill=purple!15,
+        draw=purple!70!black,
+      },
+      communication/.style={
+        box,
+        fill=yellow!15,
+        draw=yellow!70!black,
+        minimum width=2.2cm,
+        minimum height=1cm,
+      },
+      recorder/.style={
+        box,
+        fill=green!15,
+        draw=green!70!black,
+      },
+      database/.style={
+        cylinder,
+        draw=brown!70!black,
+        fill=brown!15,
+        shape border rotate=90,
+        aspect=0.3,
+        minimum height=2cm,
+        minimum width=1.8cm,
+      },
+      data_model/.style={
+        chamfered rectangle,
+        draw=red!50!black,
+        fill=red!10,
+        chamfered rectangle xsep=2cm,
+        minimum height=1.2cm,
+        align=center,
+      },
+      label_style/.style={
+        font=\scriptsize\bfseries,
+        text=black
+      },
+      flow/.style={
+        ->,
+        >=stealth,
+        thick,
+        draw=black
+      },
+      dashed_flow/.style={
+        ->,
+        >=stealth,
+        thick,
+        dashed,
+        draw=gray!70!black
+      },
+      note/.style={
+        draw=gray!50,
+        fill=gray!10,
+        text width=3.2cm,
+        align=left,
+        font=\scriptsize,
+        rounded corners
+      },
+      data_flow/.style={
+        ->,
+        >=stealth,
+        thick,
+        draw=blue!60!black
+      },
+      config_flow/.style={
+        ->,
+        >=stealth,
+        thick,
+        draw=orange!60!black,
+        dashed
+      },
+      uuidlabel/.style={
+        draw=black!40,
+        fill=yellow!5,
+        rounded corners,
+        font=\ttfamily\scriptsize,
+        align=center
+      }
+    ]
+
+    % Define colors
+    \colorlet{darkblue}{blue!70!black}
+    \colorlet{lightblue}{blue!10!white}
+
+    % Data Sources
+    \node[data_source] (fs) {Local Filesystem};
+    \node[data_source, below=of fs] (cloud) {Cloud Storage\\APIs};
+    \node[data_source, below=of cloud] (activity) {Activity\\Data Sources};
+    \node[data_source, below=of activity] (app) {Application\\APIs};
+
+    % Collectors
+    \node[collector, right=of fs] (fs_collector) {Filesystem\\Collector};
+    \node[collector, right=of cloud] (cloud_collector) {Cloud Storage\\Collector};
+    \node[collector, right=of activity] (activity_collector) {Activity Data\\Collector};
+    \node[collector, right=of app] (app_collector) {Application\\Collector};
+
+    % Recorders
+    \node[recorder, right=6cm of fs_collector] (fs_recorder) {Filesystem\\Recorder};
+    \node[recorder, right=6cm of cloud_collector] (cloud_recorder) {Cloud Storage\\Recorder};
+    \node[recorder, right=6cm of activity_collector] (activity_recorder) {Activity Data\\Recorder};
+    \node[recorder, right=6cm of app_collector] (app_recorder) {Application\\Recorder};
+
+    % Communication Models - moved higher to avoid overlap
+    \node[above left=5cm of fs_recorder] (comm_label) {\textbf{Communication Patterns}};
+    \node[communication, below left=0.2cm of comm_label] (direct) {Direct\\Transfer};
+    \node[communication, right=0.7cm of direct] (queue) {Queue\\Model};
+    \node[communication, right=0.7cm of queue] (batch) {Batch\\Files};
+
+
+    % Combined Data Provider pattern
+    \node[fit=(activity_collector) (activity_recorder), draw=purple!40!green, dashed, rounded corners, inner sep=6pt, label={[label_style]below:Data Provider Pattern}] (provider) {};
+
+    % Database
+    \node[database, right=5.5cm of activity_recorder] (arangodb) {ArangoDB};
+
+    % Data Models
+    \node[data_model, above=0.2cm of fs_collector] (source_model) {Source-specific\\JSON Data};
+    \node[data_model, above=0.2cm of fs_recorder] (indaleko_model) {Indaleko Record +\\Normalized Data};
+
+    % UUID example - moved further down to avoid overlap
+    \node[uuidlabel, above right=1.5cm and 0.3cm of indaleko_model] (uuid1) {94a35bcd-1e6f-\\4b6c-9748-...};
+    \node[uuidlabel, below=0.1cm of uuid1] (uuid2) {``last modified time''};
+    \draw[->] (uuid1) -- (uuid2);
+
+    % Flow arrows - Collectors to Comm patterns
+    \draw[flow] (fs) -- (fs_collector);
+    \draw[flow] (cloud) -- (cloud_collector);
+    \draw[flow] (activity) -- (activity_collector);
+    \draw[flow] (app) -- (app_collector);
+
+    % Flow arrows - Comm patterns to Recorders
+    \draw[data_flow] (fs_collector) to[out=0, in=180] node[above, font=\scriptsize] {JSON} (fs_recorder);
+    \draw[data_flow] (cloud_collector) to[out=0, in=180] node[above, font=\scriptsize] {JSON} (cloud_recorder);
+    \draw[data_flow] (activity_collector) to[out=0, in=180] node[above, font=\scriptsize] {JSON} (activity_recorder);
+    \draw[data_flow] (app_collector) to[out=0, in=180] node[above, font=\scriptsize] {JSON} (app_recorder);
+
+    % Flow arrows - Recorders to Database
+    \draw[data_flow] (fs_recorder) to[out=0, in=150] (arangodb);
+    \draw[data_flow] (cloud_recorder) to[out=0, in=170] (arangodb);
+    \draw[data_flow] (activity_recorder) to[out=0, in=190] (arangodb);
+    \draw[data_flow] (app_recorder) to[out=0, in=210] (arangodb);
+
+    % Config flow
+    %\draw[config_flow] (arangodb) to[out=220, in=70, looseness=0.8] node[above, sloped, font=\scriptsize] {Config} (fs_collector);
+
+    % Communication pattern illustrations - red dashed lines show which pattern each collector uses
+    \draw[dashed_flow, red!70] (direct) to[out=-90, in=30] (activity_collector);
+    \draw[dashed_flow, red!70] (queue) to[out=-90, in=45] (cloud_collector);
+    \draw[dashed_flow, red!70] (batch) to[out=-90, in=45] (fs_collector);
+
+    % Notes about the system
+    \node[note, below=1.0cm of arangodb] (note1) {Recorders transform source data to standardized format with:
+    \begin{itemize}
+    \item Original compressed data
+    \item UUID semantic mapping
+    \item Normalized fields
+    \end{itemize}};
+
+
+    % Explain data models
+    \node[above=0.1cm of source_model, font=\scriptsize, align=center] (source_label) {Source-specific format};
+    \node[above=0.1cm of indaleko_model, font=\scriptsize, align=center] (indaleko_label) {Normalized with semantic mapping};
+
+    % Flexible Schema Note - moved to top right to avoid overlap
+    \node[note, above=3cm of arangodb] (schema_note) {``Capture everything, compress what you can, make it searchable''\\
+    Flexible schema approach allows retrospective analysis};
+
+    \end{tikzpicture}
+  }
+\end{figure}

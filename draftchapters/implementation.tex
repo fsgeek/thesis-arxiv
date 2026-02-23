@@ -1,0 +1,615 @@
+\chapter{\system: Implementing the Unified Personal Index}
+\label{chap:implementation}
+
+
+\begin{epigraph}
+    \textit{%
+        ``The road to wisdom? Well, it's plain\\
+        And simple to express:\\
+        Err \\
+        and err \\
+        and err again, \\
+        but less \\
+        and less \\
+        and less.''
+    }
+    \par\vspace{0.5em}
+    \mbox{}\hfill\textit{Piet Hein, Grooks (1966)}
+\end{epigraph}
+
+
+
+The UPI architecture presented in \autoref{ch:upi} established the theoretical framework for memory-aligned information retrieval. This chapter presents \system{}, our prototype implementation that demonstrates the practical feasibility of these concepts through concrete realization of episodic memory patterns (temporal, spatial, and contextual metadata) via specific technical choices.
+
+The implementation work validates that a system can be built to directly align with cognitive memory processes, demonstrating how episodic memory cues can be systematically captured, normalized, and used for information retrieval.
+
+To facilitate clear connections with the architectural framework presented in \autoref{ch:upi}, this chapter follows a parallel structure, addressing the implementation details of each major architectural component. For each component, we describe:
+
+\begin{itemize}
+\item The specific technologies and tools selected,
+\item Implementation strategies and algorithms employed,
+\item Engineering challenges encountered and their solutions,
+\item Performance considerations and optimizations, and
+\item Current limitations and development status.
+\end{itemize}
+
+\section{Implementation Overview}
+\label{sec:implementation:overview}
+
+\begin{table}[!tbph]
+    \caption[\system Implementation Components]{Implemented \system Components and Their Descriptions. Note: this table includes components that have been at least partially implemented in \system{}.}
+    \label{tab:implementation-components}
+    \centering
+  \begin{tabular}{p{0.2\textwidth}p{0.6\textwidth}}
+    	\toprule
+    	\textbf{Component} & \textbf{Description} \\
+    \midrule
+    Storage & Local file systems (NTFS, APFS, ext4), cloud storage (Google Drive, OneDrive, Dropbox), application storage (Discord, Outlook). \\
+    Semantic & ``Unstructured'' file analysis, EXIF metadata extraction, and checksum calculator. \\
+    \mbox{Activity} \mbox{Stream} \mbox{Services} & Location (GPS, WiFi, IP, Tile), music (Spotify), Ambient (ecobee), Video (YouTube), Collaboration (Discord, Outlook), Storage (NTFS, MacOS). \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{figure}[!tbhp]
+    \caption[Implementation Diagram]{\small\system implementation diagram showing: (1) ArangoDB\index{ArangoDB} database and collections; (2) Local file systems (NTFS, APFS, EXT4); (3) Cloud storage services (iCloud, Dropbox, Google Drive, OneDrive); (4) Activity stream sources (Location, Email, Music, Collaboration, Ambient, Query, Storage). Memory anchors permit creating relationships across these diverse data sources, which allows knowledge-graph construction over time.}
+    \centering
+    \label{fig:indaleko:implementation}
+      \begin{tabular}{c}
+          \includegraphics[width=0.95\textwidth]{figures/indaleko-arch2.png}
+      \end{tabular}
+\end{figure}
+
+
+Table \ref{tab:architecture-implementation-mapping} provides a mapping between UPI architecture sections (\autoref{ch:upi}) and \system implementation sections (\autoref{chap:implementation}) to help readers navigate between architectural concepts and their concrete realization.
+
+\begin{table}[!tbph]
+    \caption[Architecture-Implementation Mapping]{Mapping between UPI Architecture (\autoref{ch:upi}) and \system Implementation (\autoref{chap:implementation})}
+    \label{tab:architecture-implementation-mapping}
+    \centering
+    \resizebox{0.9\textwidth}{!}{%
+  \begin{tabular}{p{0.3\textwidth}p{0.6\textwidth}}
+  	\toprule
+  	\textbf{UPI Architecture} & \textbf{\system Implementation} \\
+  	\textbf{(\autoref{ch:upi})} & \textbf{(\autoref{chap:implementation})} \\
+  \midrule
+  Introduction (\S\ref{sec:upi:introduction}) & Implementation Overview (\S\ref{sec:implementation:overview}) \\
+  Conceptual Design and Key Principles (\S\ref{sec:upi:conceptual-design}) & Implementation Overview (\S\ref{sec:implementation:overview}) \\
+  Memory Anchor Integration (\S\ref{sec:upi:memory-anchor}) & Implementation of Collection and Extraction (\S\ref{sec:implementation:collection-extraction}); Implementation of Schema Normalization and Enrichment (\S\ref{sec:implementation:normalization-enrichment}) \\
+  Unified Metadata Approach (\S\ref{sec:upi:metadata-integration}) & Implementation of Schema Normalization and Enrichment (\S\ref{sec:implementation:normalization-enrichment}); Implementation of Indexing and Storage (\S\ref{sec:implementation:indexing-storage}) \\
+  Data Flow and Processing Pipeline (\S\ref{sec:upi:dataflow}) & Implementation Overview (\S\ref{sec:implementation:overview}); Implementation of Collection and Extraction (\S\ref{sec:implementation:collection-extraction}); Implementation of Schema Normalization and Enrichment (\S\ref{sec:implementation:normalization-enrichment}); Implementation of Indexing and Storage (\S\ref{sec:implementation:indexing-storage}); Implementation of Query Processing and AI Integration (\S\ref{sec:implementation:query-processing}) \\
+  Cross-Platform Collection (\S\ref{sec:upi:collection}) & Implementation of Collection and Extraction (\S\ref{sec:implementation:collection-extraction}) \\
+  Schema Normalization (\S\ref{sec:upi:normalization}) & Implementation of Schema Normalization and Enrichment (\S\ref{sec:implementation:normalization-enrichment}) \\
+  Semantic Enhancement (\S\ref{sec:upi:semantic}) & Implementation of Schema Normalization and Enrichment (\S\ref{sec:implementation:normalization-enrichment}) \\
+  Integration and Unified Storage (\S\ref{sec:upi:integration}) & Implementation of Indexing and Storage (\S\ref{sec:implementation:indexing-storage}) \\
+  Query Processing: From Memory Cues to Digital Answers (\S\ref{sec:upi:query}) & Implementation of Query Processing and AI Integration (\S\ref{sec:implementation:query-processing}) \\
+  Conclusion (\S\ref{sec:upi:conclusion}) & Conclusion (\S\ref{sec:implementation:conclusion}) \\
+  \bottomrule
+  \end{tabular}%
+    }
+\end{table}
+
+This mapping highlights how the architectural principles from \autoref{ch:upi} are realized through specific implementation choices, technologies, and engineering solutions described in this chapter. While the organizational structures differ slightly to better accommodate the different focus of each chapter (design principles vs. concrete implementation details), this table helps maintain the conceptual connection between them.
+
+\section[Collection and Extraction]{Collection and Extraction\protect\footnotemark}
+\footnotetext{Code mapping for this section is in \autoref{app:implementation-mapping:collection-extraction}.}
+\label{sec:implementation:collection-extraction}
+
+The collection layer implements the Data Ingestion Layer and Activity Stream Capture Layer concepts from the UPI architecture (\autoref{sec:upi:architecture:ingestion}). This layer uses a two-stage approach: \textit{collectors}\index{collector} extract metadata from diverse sources while preserving memory-relevant signals, then \textit{recorders}\index{recorder} normalize and prepare this data for storage. This implementation maintains the architectural separation between raw data capture and processing pipelines.
+
+Performance constraints further influenced architectural choices. Initial use with MongoDB suggested that \system would benefit from more graph database functions.  Subsequent experiments with Neo4j exposed out-of-the-box scalability limitations, especially under high-volume ingestion. While ArangoDB\index{ArangoDB} was ultimately selected for its high-throughput document storage, integrated graph model, and support for full-text and semantic search via ArangoSearch views. Even with ArangoDB, however, high-volume ingestion remained time-intensive, motivating the decision to decouple ingestion from collection and introduce staged processing pipelines.
+
+Schema handling evolved in parallel. Initial ad hoc data structures gave way to Pydantic\index{Pydantic}-based models, which enabled runtime validation, schema introspection, and uniform serialization. These models now anchor every collector and recorder. While collectors have few constraints on their data format, recorders have a more focused role. They use common standards, such as ISO-formatted timestamps, and facilitate schema export to ArangoDB for validation and indexing.
+
+A key insight emerged around semantic alignment: instead of forcing uniform field names across sources, which seriously limits the ease of adding new metadata sources, \system adopted an abstract semantic attribute model. Each metadata field is tagged with a UUID representing its semantic identity (e.g.,  ``last modified time''), and these UUIDs are stored as key-value pairs. This enables extensibility across domains and supports future alignment through LLM-assisted label resolution. Although this design introduces complexity in indexing and debugging, it aligns with the privacy and security model introduced in Section~\ref{sec:implementation:privacy-security}, where UUIDs obfuscate meaning unless a private mapping table is available through UUID semantic mapping\index{UUID semantic mapping}.
+
+The collection layer is encouraged to ``capture everything,'' While there is a storage cost associated with this implementation, it provides the possibility to introspect the available data and extract additional insights retrospectively. Thus, we balance the cost of additional storage against the much higher cost of retrieving and re-analyzing data, if that data is even available. This reflects an architectural bias toward archival completeness, recognizing that semantic insight often emerges over time.
+
+More specifically, the recorder layer curates the collector's output by mapping data to semantic attribute labels (represented as UUIDs), compressing it, optionally encrypting it, and encoding it in a format compatible with the ArangoDB\index{ArangoDB} database.
+
+% Removed repetitive sentence: ``This reflects an architectural bias toward archival completeness, recognizing that semantic insight often emerges over time.''
+The collector and recorder layers together realize the principle of ``capture everything, compress what you can, and make it searchable.''
+
+\input{figures/collector-recorder-pipeline}
+
+Figure \ref{fig:collector-recorder-pipeline} illustrates the complete data flow from source systems through collection, transformation, and storage. The diagram shows how collectors gather data from diverse sources, pass it through one of three communication patterns to recorders which normalize and semantically map the data before persisting it to ArangoDB.
+
+In many cases, the collector is ``wrapped'' by a recorder\index{recorder}.  For example, this is a common pattern in activity stream sources.  This combination is referred to as a \emph{data provider}\index{data provider}.
+
+\subsection{Collector Framework Implementation}
+
+The collector framework\index{collector framework} is implemented as a modular plugin architecture using Python 3.12+, with each collector implemented as a separate module that adheres to a common interface. This approach allows new collectors to be developed and integrated without modifying the core system.
+
+Key implementation details include:
+
+\begin{itemize}
+\item A standardized collector interface defined through abstract base classes.
+\item Standardized error handling and logging across collectors.
+\end{itemize}
+
+\subsection{Source-Specific Collector Implementations}
+
+We have implemented collectors for several key data sources, each addressing unique technical challenges:
+
+\begin{description}
+\descitem{Local Filesystem Collector}{Implements recursive directory scanning using Python's os.walk; in testing we have found this has minimal file system impact. File change updates are partially implemented, using two different techniques: (1) monitoring file system events, such as by monitoring change journal (NTFS USN Journal\index{NTFS USN Journal}), eBPF (Linux), or existing, platform specific, monitoring systems like fs\_usage (Mac); and (2) an incremental scan of the file system.}
+
+\descitem{Cloud Storage Collectors}{Implemented for Google Drive, OneDrive, iCloud, and Dropbox using their respective Python API clients~\footnote{Note: there is no official iCloud Python library, so an unofficial pypi distribution was used, see \url{https://pypi.org/project/pyicloud/} and \url{https://github.com/timlaing/pyicloud}}. These collectors handle standard API operations such as authentication flows, pagination~\footnote{pagination is the process of breaking large data responses into smaller units and this term is commonly used in web APIs}, and token refresh.  Separate collectors are used to monitor storage changes, which can be used to drive metadata updates~\footnote{Actual implementation of this is limited, as this work is not necessary for answering the research questions}.}
+
+\descitem{Email Collectors}{While there are prototypes of specialized monitors, the implementation does not include support for incorporating e-mail interactions.}
+
+\descitem{Application-Specific Collectors}{Several specialized activity stream providers for applications like Discord, Spotify, Ecobee, Tile, and YouTube, each with custom handling of their unique data models and API constraints.}
+\end{description}
+
+\subsection{Metadata Extraction Implementation}
+
+Beyond basic file attributes, \system implements deeper metadata extraction:
+
+\begin{description}
+\descitem{Content Type Analysis}{Leverages Python's magic library and extended MIME type detection for accurate content classification independent of file extensions.}
+
+\descitem{Metadata Extractors}{The implementation uses the Unstructured~\footnote{\url{unstructured.io}} package for broad-based metadata extraction.  Unstructured's primary purpose is to prepare datasets suitable for training LLMs, which means it emits metadata in a rich, well-defined format. While our implementation of this is functional, our use of it to extract metadata is limited due to the high resource requirements for performing metadata extraction over large datasets.  Given that the use of semantic metadata in file system search is well-understood~\cite{gifford1991semantic} and commonly implemented in existing systems, we did not emphasize this aspect of the implementation.  Three simpler examples for semantic metadata extraction that are implemented are: (1) extraction of the EXIF metadata from images; (2) identifying the MIME type of a file based upon its contents versus, based upon file extension uses two distinct UUIDs to distinguish the source type; and (3) computing multiple common checksums, which permits duplicate identification across storage silos and this can be used to refine search results by showing only a single instance of the same file in multiple locations~\footnote{having a common definition of standard checksums like  SHA1, SHA2, SHA3, as well as common storage checksums like the Dropbox specific SHA checksum of checksums, permits identifying duplicate files across storage services.}.}
+
+\end{description}
+
+\subsection{Collection Scheduling and Synchronization}
+
+The implementation uses an \emph{ad hoc} scheduling approach for flexibility across different data sources. Key scheduling features include incremental collection and state persistence for resumption after interruptions.
+
+%%\input{build/mapping-chapter7-section7.3.tex}
+
+\section[Implementation of Schema Normalization and Enrichment]{Implementation of Schema Normalization and Enrichment\protect\footnotemark}
+\footnotetext{Code mapping for this section is in \autoref{app:implementation-mapping:normalization-enrichment}.}
+\label{sec:implementation:normalization-enrichment}
+
+The normalization layer implements the Normalization \& Unification Engine from the UPI architecture (\autoref{sec:upi:architecture:normalization-unification}). This section focuses on the specific technical implementation choices made to realize the conceptual normalization framework, including Pydantic-based validation, UUID semantic mapping, and ArangoDB\index{ArangoDB} integration.
+
+\subsection{Unified Schema Implementation}
+
+\system creates a combination of statically defined data collections and dynamically defined (``registered'') data collections. The static collections are used to store well-known data, such as:
+
+\begin{description}
+\descitem{Objects}{Stores normalized representations of files, emails, and other data items with standardized attributes.}
+
+\descitem{Relationships}{Captures connections between objects.}
+
+\descitem{Named Entities}{Stores extracted entities like people, organizations, locations, and other semantic elements.}
+
+\descitem{Activity Stream Providers}{Registration collection for activity stream sources.  This is used by the memory anchor system\footnote{The implementation code uses the terms 'activity context' and 'activity data' which correspond to 'memory anchors' and 'activity streams' respectively in this dissertation. The terminology was updated to avoid confusion.} to determine providers that will be included in the memory anchor (see \autoref{sec:upi:memory-anchor}).}
+
+\descitem{Semantic Data Providers}{Registration collection for semantic data sources. This is used by the semantic enrichment system to determine available providers (see \autoref{sec:upi:semantic}).}
+
+\descitem{Memory Anchor}{Constructs a cursor that represents applicable state at the time the memory anchor is created. The creation of handles is done dynamically, as needed, and reused as long as the known system state has not changed.  New memory anchor handles represent either a complete system state capture or a delta-state capture relative to the previous memory anchor handle (see \autoref{sec:upi:memory-anchor}).}
+
+\end{description}
+
+\subsection{Normalization Pipeline Implementation}
+
+The specifics of data normalization, typically done in the recorder step, vary depending upon the needs of the specific data source but, broadly speaking, consist of some or all of the following stages:
+
+\begin{description}
+
+  \descitem{Data Extraction}{A recorder extracts relevant metadata in whatever format the collector defined.  Each JSON record can be extracted from a direct memory buffer, a file, a queue, or other message passing mechanism because the net result is isomorphic.}
+
+  \descitem{Data Transformation}{The recorder transforms the extracted data into a common format, which contains:
+
+  \begin{description}
+    \descitem{Captured Data}{The captured data is stored in an \system Record, which identifies the recorder capturing the data, the time when the data was captured, and a compressed version of the captured data.}
+
+    \descitem{Normalized Data}{The normalized data, which is based upon the collected data, is then added to the document to be stored.  The ideal is to capture the normalized data as a set of zero or more key-value pairs, where the key is a UUID that identifies the semantic meaning of the value.  The value can be any data that can be serialized to a JSON object (a limitation of ArangoDB\index{ArangoDB}.)}
+
+    \descitem{Custom Data}{The early implementation of \system used distinct fields within the document rather than the more abstracted key-value pairs.  The key-value pair model has been increasingly adopted throughout the implementation, but the prototype still uses custom fields in several cases.  Future versions of \system will move away from this model.  However, the ability to use custom fields is an inherent feature of the database, and could be used in the future.  To preserve the privacy model, those fields could simply be the UUID labels.}
+
+    \descitem{Schema Definitions}{Schema definitions are used to restrict the format of known fields.  In addition, the data classes of the implementation include descriptions of the meanings of each of the fields. In future versions of the implementation, these descriptions will be stored separately, within the user-managed mapping layer.  These definitions are important because they are used by the LLM-based query tools that need to understand the meaning of those fields.}
+  \end{description}
+  }
+
+  \descitem{Data Validation}{The use of pydantic data classes provides a powerful mechanism for technical validation of data structures. The data classes validate format compliance and schema normalization\index{schema normalization} correctness at runtime to ensure data consistency.}
+
+  \descitem{Data Marshaling}{\system extends the core functionality of the pydantic data classes to include marshaling and unmarshaling that is consistent with the requirements of ArangoDB.  This simplifies the use of \system when building new data providers.}
+
+\end{description}
+
+\subsection{Semantic Enrichment Implementation}
+
+Semantic enrichment is implemented through several techniques:
+
+\begin{description}
+\descitem{Named Entity Recognition}{\system uses the capabilities of the LLM to identify ``named entities'' (e.g., people, organizations, locations, and dates from document content.)  Named Entity Recognition (NER) does not require the use of an LLM and can be implemented using \textbf{spaCy} or \textbf{Stanza}~\footnote{\url{stanfordnlp.github.io/stanza/}} as non-LLM alternatives.  One advantage of having the LLM handle this is that using the ``assistant'' interfaces, the LLM can ``call back,'' and we can determine if the named entity is in the \system database already, and if so, return it to the LLM.  If the entity is not present in the database, the LLM can invoke other tools to resolve it, such as GIS data for locations.}
+
+\descitem{Intent Extraction}{The original query tool used to evaluate \system used a simple keyword-based approach to ensuring the query was a search query.  Experience with this interface as part of the larger query pipeline led to the decision to leverage the LLM more.  Ultimately, intent is largely not necessary to understand in the context of an LLM-driven query tool because it can often take non-search queries and convert them to valid AQL, thus satisfying the question.  This exposed an unexpected benefit of using a database with extensive search mechanisms: building query tools that go beyond search is straightforward.}
+
+\descitem{Relationship Extraction}{The current \system implementation supports only minimal relationships, though ArangoDB, being a graph database, offers extensive capabilities for more fully utilizing these relationships.  While the implementation defines a number of additional relationships, including causal relationships, the only relationships used in the current implementation are a pair of storage relationships: \emph{contained by} and \emph{contains}.  The contains relationship is the traditional directory/file relationship, while the contained by relationship is used to represent the reverse of that relationship, providing functionality not available using traditional file systems.  The implementation can identify when two path names reference the same file, because storage metadata provides them with the same identity.}
+
+\descitem{Semantic Analysis}{\system provides an extensible infrastructure for enriching the metadata of storage object by allowing dynamic extensibility of semantic metadata.  The implementation includes examples of data extraction (via \textbf{Unstructured}~\footnote{\url{unstructured.io}}) and demonstrative examples of how to extract EXIF data, MIME type information, and calculating checksums.  The expectation is that the infrastructure will allow for new semantic data providers to be added in the future. This can yield interesting benefits for incorporating a broad range of classifiers.  For example, an audio engineer can add a classifier that identifies instruments, sonic characteristics, music identification, etc. for a collection of audio files. This dynamic extensibility lays the groundwork for allowing individual users to customize their system to meet their needs.}
+\end{description}
+
+%%\input{build/mapping-chapter7-section7.4.tex}
+
+\section[Implementation of Indexing and Storage]{Implementation of Indexing and Storage\protect\footnotemark}
+\label{sec:implementation:indexing-storage}
+\footnotetext{Code mapping for this section is in \autoref{app:implementation-mapping:indexing-storage}.}
+
+This section details the implementation of the UPI Core storage architecture (\autoref{sec:upi:architecture:upi-core-storage-indexing}), focusing on database technology selection, indexing strategies, and performance optimization techniques.
+
+\subsection{Database Technology Selection}
+
+\system uses ArangoDB\index{ArangoDB} as its primary storage and indexing engine, selected for its combined graph and document capabilities. Key implementation details include:
+
+\begin{description}
+  \descitem{Flexible deployment}{\system has been deployed and technically validated in diverse environments, including local Docker container-based deployment (Windows, Mac, Linux), LAN-based deployments on an Intel NUC running Ubuntu 24.04 LTS, and cloud-based deployments on Akamai Linode instances. These deployments demonstrate technical feasibility across individual, home, and small-cloud scenarios.}
+
+  \descitem{ArangoSearch}{ArangoDB provides built-in support for full-text search via \textbf{Views}, enabling tokenized indexing of content such as file and directory names. Custom analyzers expand the tokenization process, improving search capabilities for natural language queries.}
+
+  \descitem{Graph Capabilities}{\system makes nominal use of ArangoDB's edge collections to represent containment relationships between storage objects (e.g., directories containing files). These graph structures are expected to play a larger role as the system matures.}
+
+  \descitem{Operational Simplicity}{ArangoDB's combined document and graph model reduces operational complexity compared to maintaining separate systems for graph and document storage. Its strong consistency guarantees and straightforward deployment models were well-suited to a research prototype environment.}
+\end{description}
+
+ArangoDB's search and indexing capabilities strongly influenced its selection. The importance of indexing for performance became particularly evident during query system development. The database schema is shown graphically in:
+
+\begin{itemize}
+\item \href{https://github.com/ubc-systopia/Indaleko/blob/main/figures/core-storage.png}{Core Storage Schema} shows the core storage schema~\footnote{\url{https://github.com/ubc-systopia/Indaleko/blob/main/figures/core-storage.png}},
+\item \href{https://github.com/ubc-systopia/Indaleko/blob/main/figures/schema-activity.png}{Memory Anchor Schema} shows the memory anchor schema~\footnote{\url{https://github.com/ubc-systopia/Indaleko/blob/main/figures/schema-activity.png}},
+\item \href{https://github.com/ubc-systopia/Indaleko/blob/main/figures/systems-management.png}{System Management Schema} shows the system management schema~\footnote{\url{https://github.com/ubc-systopia/Indaleko/blob/main/figures/systems-management.png}},
+\item \href{https://github.com/ubc-systopia/Indaleko/blob/main/figures/entity-equivalence.png}{Entity Equivalence Schema} shows the entity equivalence schema~\footnote{\url{https://github.com/ubc-systopia/Indaleko/blob/main/figures/entity-equivalence.png}}, and
+\item \href{https://github.com/ubc-systopia/Indaleko/blob/main/figures/learning-and-feedback.png}{Learning and Feedback Schema} shows the learning and feedback schema~\footnote{\url{https://github.com/ubc-systopia/Indaleko/blob/main/figures/learning-and-feedback.png}}.
+\end{itemize}
+
+Due to the system's extensible architecture, these schema diagrams are representative of the overall shape of the \system{} database, but will vary between installations.  This is a direct result of the dynamic extensibility of the system, which allows users to add specific data providers that address their unique needs.
+
+
+\begin{comment}
+%% Database schema broken into logical components for readability
+\begin{ubclandscape}
+\begin{figure}[!tbhp]
+  \caption[Core Storage Schema]{Core storage schema for \system, showing the fundamental Objects, Relationships, SemanticData, and NamedEntities collections that form the basis of the UPI's unified metadata model.}
+  \label{fig:indaleko-db-schema-core}
+  \centering
+  \includegraphics[width=\textheight]{figures/core-storage.png}
+\end{figure}
+\end{ubclandscape}
+
+\begin{ubclandscape}
+\begin{figure}[!tbhp]
+  \caption[Memory Anchor Schema]{Memory anchor schema for \system, illustrating the MemoryAnchor collection and its specialized providers (WindowsLocalMemoryAnchor, MacLocalMemoryAnchor, etc.) that capture episodic memory patterns.}
+  \label{fig:indaleko-db-schema-memory-anchor}
+  \centering
+  \includegraphics[width=0.9\textheight]{figures/schema-activity.png}
+\end{figure}
+\end{ubclandscape}
+
+\begin{ubclandscape}
+\begin{figure}[!tbhp]
+  \caption[System Management Schema]{System management schema for \system, showing administrative collections including Users, Services, QueryHistory, and operational metadata.}
+  \label{fig:indaleko-db-schema-management}
+  \centering
+  \includegraphics[width=0.9\textheight]{figures/systems-management.png}
+\end{figure}
+\end{ubclandscape}
+
+\begin{ubclandscape}
+\begin{figure}[!tbhp]
+  \caption[Entity Equivalence Schema]{Entity equivalence schema in \system, showing how different representations of the same entity (people, places, organizations) are unified through the NamedEntities collection.}
+  \label{fig:indaleko-db-schema-entity}
+  \centering
+  \includegraphics[width=0.9\textheight]{figures/entity-equivalence.png}
+\end{figure}
+\end{ubclandscape}
+
+\begin{ubclandscape}
+\begin{figure}[!tbhp]
+  \caption[Learning and Feedback Schema]{Learning and feedback collections in \system, including QueryHistory and UserFeedback that enable the system to improve over time through user interactions.}
+  \label{fig:indaleko-db-schema-learning}
+  \centering
+  \includegraphics[width=0.9\textheight]{figures/learning-and-feedback.png}
+\end{figure}
+\end{ubclandscape}
+\end{comment}
+
+\subsection{Index Implementation}
+
+\system's indexing architecture reflects a balance between supporting flexible, schema-agnostic storage and enabling performant query execution. Several complementary indexing approaches are used:
+
+\sloppy
+\begin{description}
+  \descitem{Structural Indexes}{Persistent indexes are created on common query attributes, including file paths, timestamps (creation, modification, access), and object types. These indexes allow rapid filtering and retrieval for common queries without scanning full collections.}
+
+  \descitem{Full-text Search Views}{ArangoSearch Views are used to support full-text indexing over key metadata fields, including file names and directory paths. Custom analyzers extend tokenization to handle a variety of natural language queries, improving recall while maintaining precision.
+}
+  \descitem{Edge Collections}{Although currently used in a limited capacity (primarily for containment relationships in the storage hierarchy and activity tier transitions), edge collections establish a framework for richer graph-based querying in future iterations of the system.}
+
+  % Merged TTL explanations:}
+  \descitem{TTL Indexes}{ArangoDB's Time-to-Live (TTL) indexes\index{TTL indexes} are used to automatically expire and delete outdated or ephemeral data. This helps manage storage costs and ensures that the working set remains current. For example, the NTFS USN Journal activity stream provider uses TTL indexing to implement a tiered memory system: ``hot'' data is retained in full detail for a short time, while older data might be compressed or summarized consistent with episodic memory decay patterns. The choices in terms of retention periods implement memory degradation models (e.g., temporal precision decay from hours to days over extended periods). This allows compression that retains information aligning with episodic memory retention patterns. The USN Journal, a Windows-specific feature tracking file system changes, provides a detailed log useful for various purposes, and TTL indexes help manage the volume of this potentially verbose data.
+}
+  \descitem{Geospatial Indexes}{ArangoDB's geospatial indexing\index{geospatial indexes} is used to support queries involving location metadata, such as identifying activities that occurred within a given radius. This is particularly relevant for applications involving GPS tagging, location-based triggers, or travel-based memory anchor.  In other words, the question ``I'm looking for the version of the slides that I edited last week when I was at a coffee shop in Kinshasa''  can be answered with geospatial data to bracket the time of the event by correlating it with the user's location.  This is a powerful capability that is not available in most storage services, and it is an important aspect of the UPI architecture.
+}
+\end{description}
+\fussy
+
+Experience with large-scale ingestion and query evaluation highlighted the essential role of indexing. Queries that could be satisfied entirely by index lookup typically returned results in under 10 milliseconds on a LAN. In contrast, queries that required full collection scans often required 2.5 to 3.5 minutes to complete on our evaluation dataset of approximately 31 million storage objects (see \autoref{ch:evaluation}).
+
+To monitor and improve query performance, \system captures the logs of slow queries.  The current implementation defines ``slow'' query as one taking longer than five seconds to execute~\footnote{The five-second threshold is currently hardcoded and was chosen to reflect the system's observed performance profile. A higher threshold would not materially affect slow query detection given the bimodal distribution of query times. Future versions should support user-defined tuning of this threshold.}. Additionally, each slow query's ArangoDB execution plan (retrieved via the database's \texttt{EXPLAIN} facility) is recorded as part of the system's memory anchor, enabling post-hoc analysis of query efficiency and index utilization.
+
+The indexing system is designed to evolve: indices and views can be added (or removed), new data sources can have their own customized indices and future versions of \system are expected to make greater use of ArangoDB's graph traversal capabilities as richer semantic relationships between objects are established.
+
+Effective indexing is foundational to the viability of the Unified Personal Index. The experience of implementing \system reinforced the architectural assumption that scalable, responsive personal information retrieval requires both thoughtful schema design and operational monitoring of query behavior. While the current prototype focuses on structural and full-text indexes over core metadata, the system's design anticipates expansion into richer graph-based querying and dynamic index adaptation as semantic depth grows. The indexing architecture thus serves as both a performance scaffold and a pathway for future enhancement.
+
+% Suggestion: Consider moving Sec 7.4.3 (Query Optimization Techniques) to Sec 7.5 (Query Processing)
+% as it deals more with the query lifecycle and LLM interaction than pure indexing/storage mechanics.
+\subsection{Query Optimization Techniques}
+\label{sec:implementation:query-optimization}
+
+While many traditional database systems rely on sophisticated query optimization techniques to maintain performance at scale, \system operates under different constraints. As a personal-scale system, most queries operate over datasets that are large but not vast. In practice, well-indexed queries typically return results in milliseconds. Where latency is observed, it most often stems from LLM inference and semantic interpretation, not from database traversal. As a result, performance optimization has focused on observability rather than preemptive tuning.
+
+To this end, \system captures the full lifecycle of a query: the natural language input, the generated AQL query, the bound parameters, the execution plan (via ArangoDB's \texttt{EXPLAIN}), and a copy of the performance metrics. These are stored as part of the system's memory anchor (tied into the common ``QueryHistory'' collection), enabling both user-facing query review and backend optimization. This tracing infrastructure is shared between the CLI query tool and higher-level components such as Archivist.
+
+Early implementations included logging full query results as well, but this was abandoned after encountering practical limitations. While ArangoDB is comfortable with large documents, downstream consumers (e.g., browser-based visualizations) are not. Result sets are now pruned based on sampling, type, and size constraints.
+
+Some more advanced optimization techniques remain in the realm of future work. ArangoSearch views have been lightly explored and show promise for accelerating full-text or faceted queries, but they have not yet been fully integrated into \system. Progressive query execution and partial result streaming are not currently implemented as performance does not justify the effort required, though both are compatible with the underlying architecture and may become relevant as semantic depth increases.
+
+Query rewriting is another area of potential improvement. Since the LLM is responsible for query generation, it could, in principle, learn from past queries and their execution plans by refining its strategies over time. This would allow for a feedback-driven system that improves both precision and performance. While this capability is not present in the current prototype, it illustrates the architectural flexibility that the UPI enables.
+
+In summary, \system's approach to query optimization emphasizes traceability, schema awareness, and structural indexing over aggressive tuning. For personal-scale systems, this appears to be a reasonable tradeoff: performance is rarely the bottleneck, but understanding what happened and \emph{why}, is crucial.
+
+% Suggestion: Consider streamlining this summary and the one in 7.5 to avoid overlap with Sec 7.10/7.11.
+% Focus on summarizing the specific implementation points of *this section*.
+\subsection{Summary and Future Outlook}
+
+The current implementation of query processing in \system demonstrates that natural language search and entity-aware query generation can be realized even at the prototype stage. While some components, such as result ranking and personalized scoring, remain as skeletal demonstrations of the architecture, the underlying infrastructure is well-structured, extensible, and guided by a clear design philosophy.
+
+Architectural support for semantic attribute resolution, dynamic query refinement, and facet-based narrowing provides a strong foundation for future developments. As usage increases and more feedback data becomes available, the system is expected to support adaptive learning, richer clustering, and improved relevance modeling.
+
+These features collectively demonstrate a system that implements memory pattern reconstruction through context and temporal-spatial associations, as validated through the ablation studies in \autoref{ch:evaluation}. \system serves as a technical prototype that proves the feasibility of memory-aligned retrieval architecture.
+
+%%\input{build/mapping-chapter7-section7.5.tex}
+
+\section[Implementation of Query Processing and AI Integration]{Implementation of Query Processing and AI Integration\protect\footnotemark}
+\label{sec:implementation:query-processing}
+\footnotetext{Code mapping for this section is in \autoref{app:implementation-mapping:query-processing}.}
+
+This section describes the implementation of the Context-Aware Query \& Retrieval Interface from the UPI architecture (\autoref{sec:upi:architecture:context-aware-query}), focusing on the technical realization of natural language query processing and LLM integration.
+
+\input{figures/query-processing-pipeline}
+
+The memory-pattern interpretation pipeline is illustrated in \autoref{fig:query-processing-pipeline}. When a query references memory cues like ``the document I was editing yesterday evening,'' the system maps these episodic triggers to concrete metadata fields like translating ``yesterday evening'' to specific timestamp ranges, identifying relevant activity patterns, and constructing database queries that retrieve information based on how humans naturally remember.
+
+\begin{lstlisting}[language=AQL, caption={Sample AQL Query Template\protect\footnotemark}, label={lst:aql_template_sample}]
+  FOR doc IN @@collection
+    SEARCH
+      ANALYZE(@name, "text_en") or
+      ANALYZE(@name, "Indaleko::indaleko_snake_case")
+    FILTER doc.@timestamp1 >= @start_time_1 AND doc.@timestamp1 <= @end_time_1 AND
+           doc.@timestamp2 >= @start_time_2 AND doc.@timestamp2 <= @end_time_2
+    LIMIT @limit
+  RETURN doc
+\end{lstlisting}
+
+The implementation handles imprecise human memory references through temporal pattern recognition, spatial context mapping, activity pattern matching, and fuzzy memory tolerance, realizing the memory-compatible query processing concepts from \autoref{sec:upi:memory-query}. This is achieved in different ways within the implementation:
+
+\begin{description}
+
+\descitem{Query Template Library}{A modular library of parameterized AQL templates enables reliable construction of common query types. The current implementation includes templates for basic search patterns such as file type filtering, temporal queries, and location-based searches. A simple example to look up a file by name is shown in \autoref{lst:aql_template_sample}~\footnote{The double \texttt{@@} indicates a collection bind parameter where the parameter value is evaluated as a collection name, while single \texttt{@} denotes regular value bind parameters. See ArangoDB documentation: \url{https://docs.arangodb.com/3.12/aql/fundamentals/bind-parameters/\#collection-bind-parameters}}. Note that values prefixed with the `\texttt{@}' character are dynamically provided as part of the query invocation.  Thus, \texttt{@@collection} references the ArangoDB collection to be used, the \texttt{@name} would be the name being searched, which includes certain supported substring patterns, and the \texttt{@limit} would specify the maximum number of results to return.
+
+\sloppy}
+\descitem{Dynamic Query Composition}{Another approach that we explored is to start with a base query line and then iteratively construct the complete query.  One way to understand this is that we start with a base query: \texttt{FOR doc IN @@collection}, which will search through the entire collection. Then filters are applied to the query, such as \texttt{\codewrap{FILTER doc.@timestamp1 >= @start\_time\_1 AND FILTER doc.@timestamp1 <= @end\_time\_1}}. In \autoref{lst:aql_template_sample}, one potential dynamically constructed query is shown that can be built using this approach.
+\fussy
+}
+\descitem{LLM Construction}{In this model a prompt is generated that captures information about the structure of the database, along with example queries and response constraints. This can be used to extract relevant database schema, which are then provided in a subsequent call to the LLM.  The AQL query is executed and the results captured.  This process is described in more detail in \autoref{subsec:llm-query-generation}.}
+\end{description}
+
+While it is possible to construct queries using non-LLM-based approaches, they offer less flexibility and increased implementation complexity.  Key benefits of using LLMs include:
+
+\begin{itemize}
+\item \textbf{Natural Language Understanding}: LLMs can interpret user queries expressed in natural language, including complex temporal references and semantic variations.  This is useful for inferring intent, identifying named entities, and mapping to metadata categories (e.g., music activity.)
+\item \textbf{Dynamic Schema Awareness}: LLMs can dynamically extract current database schema information, ensuring that queries are constructed with accurate field names and types. This is particularly important in systems where the schema may evolve over time. While it is possible to do some level of dynamic extension, adding new categories of metadata typically requires manually crafting additional query templates and constructing new dynamic query construction logic.
+\item \textbf{Feedback}: LLMs can provide feedback on query ambiguity, assumptions made, and potential improvements. This allows for iterative refinement of queries based on user interactions and system learning.
+\end{itemize}
+
+\subsection{LLM-Based Query Generation}\label{subsec:llm-query-generation}
+
+The \system implementation leverages Large Language Models (LLMs) to automatically generate AQL queries from natural language input through LLM-based query generation\index{LLM-based query generation}, eliminating the need for users to understand database query syntax. This approach dynamically extracts current database schema information and translates user queries into appropriate AQL syntax through a sophisticated prompt engineering approach.
+
+\subsubsection{Query Generation Process}
+
+The LLM-based query generation follows a structured process:
+
+\begin{enumerate}
+\item \textbf{Schema Extraction}: The system dynamically queries the database to extract current collection schemas, field names, and their semantic descriptions. This ensures the LLM has accurate, up-to-date information about the database structure.
+
+\item \textbf{Prompt Construction}: A detailed prompt is constructed that includes:
+   \begin{itemize}
+   \item The user's natural language query,
+   \item Current database schema information with field descriptions,
+   \item Example query patterns demonstrating proper AQL syntax,
+   \item Specific instructions for handling temporal references, location data, and activity patterns, and
+   \item Current timestamp for resolving relative time references (e.g., ``last week'').
+   \end{itemize}
+
+\item \textbf{Query Generation}: The LLM (currently GPT-4o) processes the prompt and generates:
+   \begin{itemize}
+   \item The AQL query with proper syntax and bound parameters,
+   \item An explanation of the query logic, and
+   \item Feedback on any ambiguities or assumptions made.
+   \end{itemize}
+
+\item \textbf{Query Validation}: The generated query undergoes basic validation before execution, including syntax checking and parameter type verification.
+\end{enumerate}
+
+\subsubsection{Handling Memory Pattern Complexity}
+
+The LLM query generation is specifically tuned to handle the complexity of memory-based queries:
+
+\begin{description}
+\descitem{Temporal Resolution}{When queries contain relative time references like ``last Tuesday'' or ``yesterday afternoon,'' the system provides the current timestamp to the LLM, enabling accurate translation to absolute time ranges. The LLM can use the current time to infer what range of times should be used in constructing the AQL query returned.  In \autoref{lst:aql_template_sample} we showed how such range queries are expressed in AQL.
+}
+\descitem{Semantic Interpretation}{The LLM can interpret semantic variations in how users express queries. For example, ``files I was working on'' might translate to queries checking modification times, access times, or application activity logs.
+}
+\descitem{Multi-faceted Queries}{Complex queries combining multiple memory dimensions (e.g., ``documents I edited at the office last month'') are decomposed into appropriate filter combinations in the generated AQL.}
+\end{description}
+
+\subsubsection{Example Query Generation}
+
+To illustrate the process, consider the natural language query: ``Find all .docx files I created late at night last weekend.''
+
+The LLM receives a prompt containing the database schema and generates:
+
+\begin{lstlisting}[language=AQL,caption=LLM-generated AQL query example]
+FOR doc IN Objects
+  FILTER doc.FileExtension == '.docx'
+  FILTER doc.Created >= @start_time
+  FILTER doc.Created <= @end_time
+  FILTER (DATE_HOUR(doc.Created) >= 22 OR DATE_HOUR(doc.Created) <= 3)
+  LIMIT 50
+  RETURN doc
+\end{lstlisting}
+
+The system automatically binds the \texttt{@start\_time} and \texttt{@end\_time} parameters based on ``last weekend'' relative to the current date.
+
+\subsection{Result Ranking and Presentation}
+
+\system implements a skeletal result ranking framework that demonstrates the architectural concept while providing extension points for future enhancements.
+
+The current implementation includes placeholder scoring functions for relevance, recency, popularity, and user preference to illustrate how a complete ranking system would operate. Since \system is a research prototype demonstrating what future tools could do, the ranking implementation focuses on establishing the framework rather than sophisticated scoring algorithms.
+
+\subsection{Summary of Query Processing Implementation}
+
+The implemented query processing system in \system successfully demonstrates the key concepts of the UPI architecture, showing that natural language search with simple entity extraction and template-based query generation is feasible. The implementation includes:
+
+\begin{itemize}
+\item Basic LLM-based natural language understanding for query interpretation,
+\item Template-based AQL generation with parameter binding,
+\item Simple result ranking based on recency and relevance, and
+\item Query history capture for post-hoc analysis.
+\end{itemize}
+
+These components provide a working proof-of-concept of the UPI vision, with future enhancements planned as detailed in \autoref{ch:conclusion}.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+
+%%\input{build/mapping-chapter7-section7.6.tex}
+
+% Implementation Security Section
+\section{Implementation of Security Architecture}
+\label{sec:implementation:privacy-security}
+
+The \system prototype relies upon a ``user managed'' security implementation that relies upon users maintaining control over their own data.  While the UPI architecture envisions broader security considerations, the focus on \system was to demonstrate utility of the core UPI functionality.  Security is an important consideration, but building a robust security system prior to demonstrating the utility of the UPI architecture would have been premature.  The security architecture is designed to be extensible, and to allow for future enhancements that will improve the security of the system.  See \autoref{app:privacy} for a discussion of the security architecture and implementation, which is left for future work.
+
+\section[Performance and Resource Considerations]{Performance and Resource Considerations\protect\footnotemark}
+\footnotetext{Code mapping for this section is in \autoref{app:implementation-mapping:performance}.}
+\label{sec:implementation:performance}
+
+This section details the implementation of the performance and optimization strategies considered in the implementation, focusing on resource efficiency, scalability, and performance monitoring.
+
+\subsection{Resource Efficiency Implementation}
+
+One challenge here was that \system did not exhibit performance challenges in terms of resource usage that were related to the architecture or design. This left us with a large toolchest of techniques for future use should the need arise:
+
+\begin{description}
+\descitem{Incremental Processing}{Processing only changed items rather than complete rescans when possible.
+}
+\descitem{Resource Governor}{Implementation of CPU and memory usage limits to prevent system impact. Note: this was already done by docker, for the database, the most resource intensive component of our systems.
+}
+\descitem{I/O Throttling}{Bandwidth and disk I/O limitations to minimize impact on other applications.  We did observe high bandwidth usage in one scenario: when bulk uploading the entirety of the database to the WAN server (an Akamai/Linode virtual machine) had gone on for several hours, Akamai sent a warning that bandwidth usage had been high for several hours. From what we could tell, this was largely part of their security posture in case this was unexpected and represented a machine compromise.  We never throttled the remaining uploading and while the database did exhibit a short period of high CPU and I/O usage, it was within expected norms for pushing a substantial amount of data into a small cloud instance.}
+\end{description}
+
+\subsection{Scalability Implementation}\label{sec:implementation:scalability}
+
+\system{} scaled well except when resources were used inefficiently. For example, the current implementation of the collector/recorder model simply operates with all data in memory. Only towards the end of the project did we see any issues with that implementation model: in one case it led to refactoring the code to more aggressively delete the in-memory objects.  A better \emph{implementation} would move to the architectural queuing model, where individual records are sent, individually or in batches to the next component in the pipeline.
+
+ArangoDB's community edition has a documented limit of 100GB of total space utilization and even with the substantial size of the dataset that we studied, we did not exceed that limit. When that need arises, it can be overcome by using a commercial version of their products or finding a different database to use.
+
+ArangoDB supports scalability functionality that is not required in a personal product: sharding, replication, load balancing, etc.
+
+\begin{description}
+\descitem{Horizontal Partitioning}{Database design that supports partitioning large collections across multiple shards (nothing that we do for this, it is a capability of ArangoDB.)
+}
+\descitem{Query Parallelization}{None of the queries that we used demonstrated sufficient complexity that the query resolution required parallelization.  While this is, in theory, possible, this seems to be outside the focus of this project.
+}
+\descitem{Metadata Summarization}{We did find that prompt summarization yielded better results (e.g., we did not hit the prompt limits.) Using LLM feedback on the metadata being offered were observed but not extensively explored (e.g., suggestions on what to index, explanations that were unclear.)
+}
+\descitem{Tiered Storage}{The NTFS USN Journal Activity Stream provider has a preliminary implementation of tiered storage, with a Tier 0 (``hot'' data) implementation that is working and using a TTL index to identify data that can be removed, and a Tier 1 (``warm'' data) implementation that has been implemented but not tested or evaluated.}
+\end{description}
+
+\subsection{Performance Monitoring Implementation}
+
+Comprehensive monitoring is implemented:
+
+\begin{description}
+  \descitem{Query Performance Tracking}{Recording of query execution times and resource usage for evaluation and potential use for optimization.}
+
+  \descitem{Collection Performance Metrics}{Monitoring of collector throughput, latency, and error rates, although much of this was done in an \emph{ad hoc} fashion, rather than the more systematic fashion that would have increased its benefit.}
+
+  \descitem{System Resource Utilization}{Tracking of CPU, memory, disk, and network usage during operations. The most significant resource utilization occurred within the database component, with performance degradation observed only when collection sizes exceeded 20 million objects.}
+
+  \descitem{Performance Visualization}{Dashboards showing performance trends and identifying bottlenecks. Note that this is very preliminary and will require further work.}
+
+\end{description}
+
+%%\input{build/mapping-chapter7-section7.9.tex}
+
+\section[Implementation Challenges and Solutions]{Implementation Challenges and Solutions\protect\footnotemark}
+\footnotetext{Code mapping for this section is in \autoref{app:implementation-mapping:challenges}.}
+\label{sec:implementation:challenges}
+
+This section discusses significant implementation challenges encountered during \system development and the solutions employed to address them.
+
+\subsection{Cross-Platform Integration Challenges}
+
+Key challenges in cross-platform integration included:
+
+\begin{description}
+  \descitem{Inconsistent Schema Models}{Different services represent similar concepts differently. Addressed through a flexible mapping framework with service-specific translators.}
+
+  \descitem{Data Format Variability}{Diverse data formats across services posed integration challenges. Mitigated by adopting a common interchange format and implementing robust data transformation pipelines.}
+
+  \descitem{Authentication Complexity}{Managing multiple authentication flows for different services. Solved via a series of customized authentication flow managers.  In many cases, the most challenging part of the project was gaining access to the services.}
+
+  \descitem{Versioning and Synchronization}{
+  File system change tracking is a known challenging problem: the rate at which changes occur and can be monitored is quite high: collecting that data, while presenting software engineering challenges, is complicated by a need to efficiently compress that information to a granularity appropriate to the specific use case. For example, it took several months to develop a system for the Mac and that work was not fully integrated into the system. The Windows solution relies upon the NTFS USN change journal because it is already a curated list of operations (it was originally developed to enable the File Replication Service (FRS) that Windows uses for replicating group policy information maintained by domain servers.)  This dramatically simplified our ability to build it out and obtain event data quickly.  For Linux, eBPF could be used, but also suffers from the ``fire hose'' problem and will require substantial effort to integrate. Another challenge with change notification services is that notifications are not guaranteed.  Our simple approach of performing periodic full sweeps of the file system, combined with more frequent ``incremental'' scans is more than sufficient for our use case.
+  }
+
+  \descitem{Developers versus Security}{a reality of developing new software is that the very aspects that increase security also make it more difficult to debug for the developers using it.  A case in point: a common bypass for those working on the project was to avoid using the indirect resolution of UUIDs to semantic names by hardcoding semantic names rather than using the UUID to name resolution mechanism.  Towards the end of the project, we added git pre-commit hooks to look for direct use of collection names, bypassing registration mechanisms, etc.}
+\end{description}
+
+Ultimately, \system was sufficiently functional that multiple different people were able to install and use it, in spite of the challenges and the limitations.
+
+\subsection{Performance and Scalability Challenges}
+
+Notable performance challenges included:
+
+\begin{description}
+  \descitem{Query Complexity}{Natural language queries translate to complex graph traversals that could impact performance. Addressed through query optimization, indexing strategies, and result limiting.}
+
+  \descitem{Metadata Volume}{Large personal datasets generate substantial metadata. Addressed through incremental processing, and efficient storage models.}
+
+  \descitem{Real-time Context Collection}{Capturing memory anchor without impacting system performance. Solved with lightweight tracing, buffering, and batch processing techniques.}
+
+  \descitem{Language Model Integration}{LLM inference can be resource-intensive. Addressed through caching, prompt optimization, and selective use of different model sizes based on query complexity.}
+\end{description}
+
+\section{Conclusion}
+\label{sec:implementation:conclusion}
+
+\system validates the core thesis that technical systems can implement cognitive memory models directly. The implementation proves that episodic memory patterns, such as temporal context, spatial relationships, and activity sequences, can be systematically captured, normalized, and used for information retrieval that aligns with human memory processes.
+
+The prototype successfully demonstrates:
+
+\begin{itemize}
+\item Technical feasibility of capturing memory signals across heterogeneous data sources,
+\item Systematic transformation of diverse metadata into unified memory patterns,
+\item Direct mapping from natural memory cues to queryable metadata structures,
+\item Implementation of temporal, spatial, and activity-based memory triggers, and
+\item Architectural support for memory decay models and episodic retrieval patterns
+\end{itemize}
+
+The implementation reveals both the viability of memory-aligned architecture and specific technical challenges in realizing cognitive memory models. These findings advance our understanding of how systems can bridge the gap between human memory patterns and digital information storage.
+
+(\autoref{ch:evaluation}) presents technical validation of \system through ablation studies and performance metrics, measuring how effectively the memory-aligned approach improves retrieval precision and recall compared to baseline systems, confirming the architectural advantages of implementing episodic memory patterns.
+
+\section{Code Availability}\label{sec:implementation:code-availability}
+
+Note: the prototype code is available at \url{https://github.com/ubc-systopia/indaleko}.
+
+\addkhipuifneeded

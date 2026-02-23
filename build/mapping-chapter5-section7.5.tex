@@ -1,0 +1,45 @@
+% Implementation mapping for Query Processing and AI Integration
+\begin{longtable}{@{}%
+  >{\raggedright\arraybackslash}p{\dimexpr0.35\linewidth-\tabcolsep\relax}%
+  >{\raggedright\arraybackslash}p{\dimexpr0.6\linewidth-\tabcolsep\relax}%
+@{}}
+\caption[Query Processing and AI Integration]{Query Processing and AI Integration Implementation Mapping (See \implementationref.)}
+\\
+\toprule
+\textbf{Feature/Component} & \textbf{Implementation Details} \\
+\midrule
+\endfirsthead
+
+\multicolumn{2}{c}%
+{\tablename\ \thetable\ -- \textit{Continued from previous page}} \\
+\toprule
+\textbf{Feature/Component} & \textbf{Implementation Details} \\
+\midrule
+\endhead
+
+\midrule
+\multicolumn{2}{r}{\textit{Continued on next page}} \\
+\endfoot
+
+\midrule
+\multicolumn{2}{r}{\textit{End of Table}} \\
+\endlastfoot
+
+
+\multicolumn{2}{c}
+                {\textbf{LLM Query Generation}} \\
+\midrule
+
+AQLTranslator in \codewrap{query/query_processing/query_translator/aql_translator.py} & Natural language to AQL translation via LLM \\
+
+EnhancedAQLTranslator in \codewrap{query/query_processing/query_translator/enhanced_aql_translator.py} & Advanced query translation with context awareness \\
+
+\addlinespace[0.5em]
+\multicolumn{2}{c}
+                {\textbf{Result Ranking}} \\
+\midrule
+
+ResultRanker in \codewrap{query/result_analysis/result_ranker.py} & Skeletal ranking framework with placeholder scoring \\
+
+\addlinespace[0.5em]
+\end{longtable}

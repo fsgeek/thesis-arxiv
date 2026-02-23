@@ -1,0 +1,51 @@
+% Implementation mapping for Performance and Resource Considerations
+\begin{longtable}{@{}%
+  >{\raggedright\arraybackslash}p{\dimexpr0.5\linewidth-\tabcolsep\relax}%
+  >{\raggedright\arraybackslash}p{\dimexpr0.5\linewidth-\tabcolsep\relax}%
+@{}}
+\caption[Performance and Resource Considerations]{Performance and Resource Considerations Implementation Mapping (See \implementationref.)}
+\\
+\toprule
+\textbf{Feature/Component} & \textbf{Implementation Details} \\
+\midrule
+\endfirsthead
+
+\multicolumn{2}{c}%
+{\tablename\ \thetable\ -- \textit{Continued from previous page}} \\
+\toprule
+\textbf{Feature/Component} & \textbf{Implementation Details} \\
+\midrule
+\endhead
+
+\midrule
+\multicolumn{2}{r}{\textit{Continued on next page}} \\
+\endfoot
+
+\midrule
+\multicolumn{2}{r}{\textit{End of Table}} \\
+\endlastfoot
+
+
+\multicolumn{2}{c}
+                {\textbf{Background Processing}} \\
+\midrule
+
+\codewrap{BackgroundProcessorManager} in \codewrap{semantic/background_processor.py} & Non-blocking semantic extraction pipeline \\
+
+BackgroundProcessorRunner in \codewrap{semantic/run_bg_processor.py} & Background processor execution script \\
+
+\codewrap{MonitoredBackgroundProcessor} in \codewrap{semantic/run_bg_processor_with_monitoring.py} & Background processor with performance monitoring \\
+
+\addlinespace[0.5em]
+\multicolumn{2}{c}
+                {\textbf{Performance Tracking}} \\
+\midrule
+
+\codewrap{IndalekoPerformanceDataModel} in \codewrap{data_models/i_perf.py} & Resource usage monitoring and metrics collection \\
+
+ViewPerformanceProfiler in \codewrap{db/profile_view_performance.py} & View performance analysis tools \\
+
+PerformanceMonitor in \codewrap{semantic/performance_monitor.py} & Performance tracking for semantic processing \\
+
+\addlinespace[0.5em]
+\end{longtable}

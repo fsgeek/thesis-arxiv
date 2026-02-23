@@ -1,0 +1,38 @@
+% Implementation mapping for Security Architecture
+\begin{longtable}{@{}%
+  >{\raggedright\arraybackslash}p{\dimexpr0.35\linewidth-\tabcolsep\relax}%
+  >{\raggedright\arraybackslash}p{\dimexpr0.6\linewidth-\tabcolsep\relax}%
+@{}}
+\caption[Security Architecture]{Security Architecture Implementation Mapping (See \implementationref.)}
+\\
+\toprule
+\textbf{Feature/Component} & \textbf{Implementation Details} \\
+\midrule
+\endfirsthead
+
+\multicolumn{2}{c}%
+{\tablename\ \thetable\ -- \textit{Continued from previous page}} \\
+\toprule
+\textbf{Feature/Component} & \textbf{Implementation Details} \\
+\midrule
+\endhead
+
+\midrule
+\multicolumn{2}{r}{\textit{Continued on next page}} \\
+\endfoot
+
+\midrule
+\multicolumn{2}{r}{\textit{End of Table}} \\
+\endlastfoot
+
+
+\multicolumn{2}{c}
+                {\textbf{Privacy Model}} \\
+\midrule
+
+IndalekoUUIDDataModel in \codewrap{data_models/i_uuid.py} & UUID-based privacy through semantic separation \\
+
+UserIdentityModel in \codewrap{data_models/user_identity.py} & User identity separation for privacy \\
+
+\addlinespace[0.5em]
+\end{longtable}

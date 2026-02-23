@@ -1,0 +1,135 @@
+% Implementation mapping for Collection and Extraction
+\begin{longtable}{@{}%
+  >{\raggedright\arraybackslash}p{\dimexpr0.5\linewidth-\tabcolsep\relax}%
+  >{\raggedright\arraybackslash}p{\dimexpr0.5\linewidth-\tabcolsep\relax}%
+@{}}
+\caption[Collection and Extraction]{Collection and Extraction Implementation Mapping (See \implementationref.)}
+\\
+\toprule
+\textbf{Feature/Component} & \textbf{Implementation Details} \\
+\midrule
+\endfirsthead
+
+\multicolumn{2}{c}%
+{\tablename\ \thetable\ -- \textit{Continued from previous page}} \\
+\toprule
+\textbf{Feature/Component} & \textbf{Implementation Details} \\
+\midrule
+\endhead
+
+\midrule
+\multicolumn{2}{r}{\textit{Continued on next page}} \\
+\endfoot
+
+\midrule
+\multicolumn{2}{r}{\textit{End of Table}} \\
+\endlastfoot
+
+
+\multicolumn{2}{c}
+                {\textbf{Ambient Activity Collectors}} \\
+\midrule
+
+SpotifyCollector in \codewrap{activity/collectors/ambient/music/spotify_collector.py} & Environmental and media context collection \\
+
+YouTubeCollector in \codewrap{activity/collectors/ambient/media/youtube_collector.py} & YouTube viewing history collector \\
+
+EcobeeCollector in \codewrap{activity/collectors/ambient/smart_thermostat/ecobee.py} & Ecobee smart thermostat data collector \\
+
+NestCollector in \codewrap{activity/collectors/ambient/smart_thermostat/nest.py} & Nest thermostat data collector \\
+
+\addlinespace[0.5em]
+\multicolumn{2}{c}
+                {\textbf{Cloud Storage Collectors}} \\
+\midrule
+
+\codewrap{IndalekoGDriveCloudStorageCollector} in \codewrap{storage/collectors/cloud/g_drive.py} & Cloud filesystem monitoring and indexing \\
+
+\codewrap{IndalekoOneDriveCloudStorageCollector} in \codewrap{storage/collectors/cloud/one_drive.py} & Microsoft OneDrive collector with Graph API integration \\
+
+\codewrap{IndalekoDropboxCloudStorageCollector} in \codewrap{storage/collectors/cloud/drop_box.py} & Dropbox collector with OAuth2 authentication \\
+
+\codewrap{IndalekoICloudStorageCollector} in \codewrap{storage/collectors/cloud/i_cloud.py} & Apple iCloud collector for macOS/iOS integration \\
+
+CloudStorageCollectorBase in \codewrap{storage/collectors/cloud/cloud_base.py} & Base class for cloud storage collectors \\
+
+\addlinespace[0.5em]
+\multicolumn{2}{c}
+                {\textbf{Collaboration Activity Collectors}} \\
+\midrule
+
+OutlookFileCollector in \codewrap{activity/collectors/collaboration/outlook/outlook_file_collector.py} & Communication and collaboration tracking \\
+
+DiscordCollector in \codewrap{activity/collectors/collaboration/discord/discord.py} & Discord activity collector (skeletal demonstration) \\
+
+OutlookCalendarCollector in \codewrap{activity/collectors/collaboration/calendar/outlook_calendar.py} & Outlook calendar event collector \\
+
+GoogleCalendarCollector in \codewrap{activity/collectors/collaboration/calendar/google_calendar.py} & Google Calendar event collector \\
+
+\addlinespace[2em]
+\multicolumn{2}{c}
+                {\textbf{Collector Framework}} \\
+\midrule
+
+BaseStorageCollector in \codewrap{storage/collectors/base.py} & Standardized collector interface through abstract base classes \\
+
+BaseActivityCollector in \codewrap{activity/collectors/base.py} & Abstract base class for activity collectors \\
+
+SemanticCollector in \codewrap{semantic/collectors/semantic_collector.py} & Base class for semantic collectors \\
+
+\addlinespace[0.5em]
+\multicolumn{2}{c}
+                {\textbf{Local Storage Collectors}} \\
+\midrule
+
+\codewrap{IndalekoWindowsLocalStorageCollector} in \codewrap{storage/collectors/local/windows/collector.py} & Platform-specific local filesystem collection \\
+
+\codewrap{IndalekoLinuxLocalStorageCollector} in \codewrap{storage/collectors/local/linux/collector.py} & Linux filesystem collector supporting ext4, btrfs, and other filesystems \\
+
+\codewrap{IndalekoMacLocalStorageCollector} in \codewrap{storage/collectors/local/mac/collector.py} & macOS collector with APFS and HFS+ support \\
+
+LocalStorageCollectorBase in \codewrap{storage/collectors/local/local_base.py} & Base class for local filesystem collectors \\
+
+\addlinespace[0.5em]
+\multicolumn{2}{c}
+                {\textbf{Location Activity Collectors}} \\
+\midrule
+
+IPLocationCollector in \codewrap{activity/collectors/location/ip_location.py} & Multi-source location context collection \\
+
+WiFiLocationCollector in \codewrap{activity/collectors/location/wifi_location.py} & WiFi access point based location collector \\
+
+TileLocationCollector in \codewrap{activity/collectors/location/tile_location.py} & Tile tracker location collector \\
+
+\codewrap{WindowsGPSLocationCollector} in \codewrap{activity/collectors/location/windows_gps_location.py} & Windows GPS hardware location collector \\
+
+\addlinespace[0.5em]
+\multicolumn{2}{c}
+                {\textbf{Semantic Metadata Collectors}} \\
+\midrule
+
+ChecksumCollector in \codewrap{semantic/collectors/checksum/checksum.py} & Content-based metadata extraction \\
+
+UnstructuredCollector in \codewrap{semantic/collectors/unstructured/unstructured_collector.py} & Unstructured.io integration for metadata extraction \\
+
+ExifCollector in \codewrap{semantic/collectors/exif/exif_collector.py} & EXIF metadata extractor for images \\
+
+MimeCollector in \codewrap{semantic/collectors/mime/mime_collector.py} & MIME type detection and classification \\
+
+\addlinespace[0.5em]
+\multicolumn{2}{c}
+                {\textbf{Storage Activity Collectors}} \\
+\midrule
+
+USNJournalCollector in \codewrap{activity/collectors/storage/ntfs/usn_journal_collector.py} & Real-time filesystem activity monitoring \\
+
+NTFSCollector in \codewrap{activity/collectors/storage/ntfs/ntfs_collector.py} & NTFS filesystem activity collector \\
+
+NTFSCollectorV2 in \codewrap{activity/collectors/storage/ntfs/ntfs_collector_v2.py} & Enhanced NTFS activity collector with improved performance \\
+
+DropboxActivityCollector in \codewrap{activity/collectors/storage/dropbox/dropbox_collector.py} & Dropbox sync activity monitoring \\
+
+\codewrap{IncrementalFileSystemCollector} in \codewrap{activity/collectors/storage/fs_incremental.py} & Incremental filesystem change detection \\
+
+\addlinespace[0.5em]
+\end{longtable}

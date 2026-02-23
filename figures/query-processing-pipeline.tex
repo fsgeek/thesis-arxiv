@@ -1,0 +1,243 @@
+\begin{ubclandscape}
+  \begin{figure}[!tbp]
+    \caption[Query Processing Pipeline]{\system Query Processing Pipeline: The diagram illustrates the end-to-end flow of a query through the system, from natural language input to results presentation. Natural language queries are processed through entity extraction and intent recognition using LLMs, which then select and parameterize appropriate AQL query templates. Query execution results are ranked based on multiple factors and formatted for presentation. The dashed arrows represent the feedback loop where user interactions with results can inform future query processing. Each component is designed for extensibility, allowing for future enhancements in relevance modeling and personalization.}
+    \vspace{2mm}
+    \label{fig:query-processing-pipeline}
+    \centering
+    \resizebox{168mm}{!}{% +1mm and it is oversized.
+      \begin{tikzpicture}[
+        node distance=1.5cm and 2.5cm,
+        interface/.style={
+          rectangle,
+          fill=gray!15,
+          draw=gray!70!black,
+          rounded corners=5pt,
+          minimum width=3cm,
+          minimum height=1.4cm,
+          align=center,
+          text width=2.8cm,
+          font=\small\bfseries,
+          % drop shadow={shadow xshift=1pt, shadow yshift=-1pt, opacity=0.25}
+        },
+        nlp/.style={
+          rectangle,
+          fill=green!15,
+          draw=green!60!black,
+          rounded corners=5pt,
+          minimum width=3cm,
+          minimum height=1.4cm,
+          text width=2.8cm,
+          align=center,
+          font=\small\bfseries,
+          drop shadow={shadow xshift=1pt, shadow yshift=-1pt, opacity=0.25}
+        },
+        llm/.style={
+          chamfered rectangle,
+          fill=blue!15,
+          draw=blue!70!black,
+          chamfered rectangle xsep=1.5cm,
+          minimum height=1.4cm,
+          text width=2.8cm,
+          align=center,
+          font=\small\bfseries,
+          drop shadow={shadow xshift=1pt, shadow yshift=-1pt, opacity=0.25}
+        },
+        query/.style={
+          rectangle,
+          fill=orange!15,
+          draw=orange!70!black,
+          rounded corners=5pt,
+          minimum width=3cm,
+          minimum height=1.4cm,
+          text width=2.8cm,
+          align=center,
+          font=\small\bfseries,
+          drop shadow={shadow xshift=1pt, shadow yshift=-1pt, opacity=0.25}
+        },
+        database/.style={
+          cylinder,
+          fill=brown!15,
+          draw=brown!70!black,
+          shape border rotate=90,
+          aspect=0.3,
+          minimum height=2.2cm,
+          minimum width=1.8cm,
+          align=center,
+          font=\small\bfseries,
+          drop shadow={shadow xshift=1pt, shadow yshift=-1pt, opacity=0.25}
+        },
+        results/.style={
+          rectangle,
+          fill=purple!15,
+          draw=purple!70!black,
+          rounded corners=5pt,
+          minimum width=3cm,
+          minimum height=1.4cm,
+          text width=2.8cm,
+          align=center,
+          font=\small\bfseries,
+          drop shadow={shadow xshift=1pt, shadow yshift=-1pt, opacity=0.25}
+        },
+        data/.style={
+          rectangle,
+          fill=red!10,
+          draw=red!70!black,
+          rounded corners=10pt,
+          minimum width=2.2cm,
+          minimum height=1.1cm,
+          text width=2.2cm,
+          align=center,
+          font=\scriptsize\itshape,
+        },
+        arrow/.style={
+          ->,
+          >=stealth,
+          thick,
+          draw=black!70
+        },
+        data_flow/.style={
+          ->,
+          >=stealth,
+          thick,
+          draw=blue!60!black,
+        },
+        phase/.style={
+          draw=gray!30,
+          fill=gray!5,
+          dashed,
+          rounded corners,
+          inner sep=0.6cm
+        },
+        phase_label/.style={
+          fill=white,
+          font=\small\bfseries,
+          text=gray!60!black
+        },
+        code_block/.style={
+          rectangle,
+          fill=black!5,
+          draw=black!40,
+          rounded corners=2pt,
+          align=left,
+          font=\ttfamily\scriptsize,
+          text width=2.6cm
+        },
+        note/.style={
+          rectangle,
+          fill=yellow!10,
+          draw=yellow!50!black,
+          rounded corners=2pt,
+          align=left,
+          font=\scriptsize,
+          text width=2.4cm
+        }
+      ]
+      % Interface and Input
+      \node[interface] (user_interface) {User Interface};
+      \node[data, below right=0.4cm of user_interface] (nl_query) {``Find photos I took in Madrid last summer''};
+
+      % Natural Language Processing
+      \node[nlp, right=3cm of user_interface] (query_processing) {Natural Language Processing};
+      \node[data, below right=0.4cm of query_processing] (entities) {Entities: \\``photos'', ``Madrid'', \\``last summer''};
+
+      % LLM Processing
+      \node[llm, right=3cm of query_processing] (llm) {LLM Query Translation};
+      \node[data, below=1.0cm of llm] (intent) {Intent: \\Location-based temporal media search};
+
+      % Template Selection
+      \node[query, below right=1.5cm and 0.5cm of llm] (query_templates) {Query Template Selection};
+      \node[code_block, below=0.4cm of query_templates] (template_code) {FOR obj IN Objects\\\dots\\RETURN obj};
+
+      % Parameter Binding
+      \node[query, right=1.5cm of query_templates] (parameter_binding) {Parameter Binding};
+      %\node[data, below=0.4cm of parameter_binding] (params) {\$type: ``image''\\
+      %\$loc: ``Madrid''\\
+      %\$start: ``2024-06-01''\\
+      %\$end: ``2024-08-31''};
+
+      % Query Execution
+      \node[query, right=1.5cm of parameter_binding] (query_execution) {Query Execution};
+
+      % Database
+      \node[database, below=1cm of parameter_binding] (arangodb) {ArangoDB};
+
+      % Result Processing
+      \node[results, below right=1.5cm and 0.5cm of query_execution] (result_ranker) {Result Ranker};
+      \node[data, below=1.0cm of result_ranker] (ranking_factors) {Recency\\Relevance\\User Preference};
+
+      % Result Presentation
+      \node[results, left=1.5cm of result_ranker] (result_formatter) {Result Formatter};
+      \node[results, below=2.5cm of result_formatter] (result_presenter) {Result Presenter};
+
+      % Back to User Interface
+      \node[data, below=0.4cm of result_presenter] (results_data) {Ranked results with previews};
+
+      % Feedback Mechanism
+      \node[interface, below left=2.5cm and 0.5cm of result_presenter] (feedback) {User Feedback};
+      \node[data, right=0.4cm of feedback] (feedback_data) {Relevance\\Refinement\\Clarification};
+
+      % Query History
+      \node[database, left=2cm of feedback] (query_history) {Query\\History};
+
+      % Arrows for the main flow
+      \draw[arrow] (user_interface) -- (query_processing);
+      \draw[arrow] (query_processing) -- (llm);
+      \draw[arrow] (llm) -- (query_templates);
+      \draw[arrow] (query_templates) -- (parameter_binding);
+      \draw[arrow] (parameter_binding) -- (query_execution);
+      \draw[arrow] (query_execution) -- (result_ranker);
+      \draw[arrow] (result_ranker) -- (result_formatter);
+      \draw[arrow] (result_formatter) -- (result_presenter);
+      \draw[arrow] (result_presenter)
+        -- ++(2, 0)    % right by 2 units
+        -- ++(0, -6)   % down by 6 units
+        -- ++(-26, 0)   % left by 30 units
+        -- (user_interface);
+      \draw[arrow] (feedback)
+        -- ++(0, -1)  % down 2 units
+        -- ++(-20, 0) % left by 15 units
+        -- (user_interface);
+
+      % Data flow arrows
+      \draw[data_flow] (nl_query) to[out=0, in=-90] (query_processing);
+      \draw[data_flow] (entities) to[out=0, in=-90] (llm);
+      \draw[data_flow] (intent) to[out=0, in=180] (query_templates);
+      \draw[data_flow] (template_code) to[out=0, in=-90] (parameter_binding);
+      %\draw[data_flow] (params) to[out=0, in=-90] (query_execution);
+      \draw[data_flow] (ranking_factors) to[out=180, in=-90] (result_formatter);
+      \draw[data_flow] (results_data) to[out=180, in=-90] (user_interface);
+
+      % Database connections
+      \draw[data_flow] (query_execution) to[out=-90, in=45] (arangodb);
+      %\draw[data_flow] (arangodb) to[out=135, in=-90] (result_ranker);
+
+      % Feedback flow
+      %\draw[arrow, dashed] (user_interface) to[out=-135, in=90] (feedback);
+      \draw[arrow, dashed] (feedback) to[out=180, in=0] (query_history);
+      \draw[arrow, dashed] (query_history) to[out=90, in=-135] (llm);
+      \draw[arrow, dashed] (feedback) to[out=45, in=-135] (query_processing);
+
+      % Group phases
+      \begin{pgfonlayer}{background}
+          \node[phase, fit=(user_interface) (nl_query), label={[phase_label]above:User Interaction}] (phase1) {};
+          \node[phase, fit=(query_processing) (entities) (llm) (intent), label={[phase_label]above:Natural Language Understanding}] (phase2) {};
+          %\node[phase, fit=(query_templates) (template_code) (parameter_binding) (params) (query_execution), label={[phase_label]above:Query Generation \& Execution}] (phase3) {};
+          \node[phase, fit=(result_ranker) (ranking_factors) (result_formatter) (result_presenter) (results_data), label={[phase_label]above:Result Processing \& Presentation}] (phase4) {};
+          \node[phase, fit=(feedback) (feedback_data) (query_history), label={[phase_label]above:Feedback \& Learning}] (phase5) {};
+      \end{pgfonlayer}
+
+      % Add notes about implementation specifics
+       %\node[note, above left=0.2cm of query_processing] (note1) {Uses LLM pattern recognition for entity extraction instead of dedicated NER models};
+
+       %\node[note, above right=0.2cm of llm] (note2) {Custom-engineered prompts guide LLMs in translating to structured query tasks};
+
+       %\node[note, above=0.3cm of query_templates] (note3) {Modular library of parameterized AQL templates for common query patterns};
+
+       %\node[note, above=0.2cm of result_ranker] (note4) {Composite scoring based on recency, relevance, and user preferences};
+
+       %\node[note, above=0.2cm of query_history] (note5) {Executed queries are captured with parameters and execution plans for future refinement};
+
+      \end{tikzpicture}
+    }%
+  \end{figure}
+\end{ubclandscape}

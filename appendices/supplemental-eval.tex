@@ -1,0 +1,690 @@
+This appendix provides additional data and analysis related to the evaluation of the UPI system, including detailed results from the full query evaluation and a summary of user feedback.
+
+\subsection{Full Query Evaluation Results}\label{app:full-query-eval}
+
+In the main evaluation chapter we provided a highlight of the searches that we performed using the synthetic data tool.  In this section, we present the full results of the query evaluation, including the number of metadata records generated and evaluated, the outcome in terms of precision and recall, and the timing for each query.
+
+\subsection{Query Performance Data}\label{app:query-performance-data}
+
+This section provides detailed performance measurements from our evaluation of Indaleko on a 31 million file dataset. We conducted 10 consecutive runs for queries where multi-run data was available, calculating mean, median, and standard deviation. For queries where only single-run data was collected, we present both cold cache (database restart) and warm cache (second execution) measurements.
+
+\subsubsection{Query 1}
+\textbf{Result set}: 33,477 documents
+
+\textbf{10-run statistics (warm cache)}:
+\begin{itemize}
+\item with\_limits: Mean 0.3782s, Median 0.3757s, Std Dev 0.0128s
+\item no\_limit: Mean 0.5185s, Median 0.5122s, Std Dev 0.0330s
+\item count: Mean 0.3956s, Median 0.3946s, Std Dev 0.0139s
+\end{itemize}
+
+\subsubsection{Query 2}
+\textbf{Result set}: 0 documents (query appears to search for ``my phone'' entity)
+
+\textbf{10-run statistics (warm cache)}:
+\begin{itemize}
+\item with\_limits: Mean 3.3263s, Median 3.1636s, Std Dev 0.3710s
+\item no\_limit: Mean 3.2564s, Median 3.2839s, Std Dev 0.1678s
+\item count: Mean 3.4179s, Median 3.4157s, Std Dev 0.2654s
+\end{itemize}
+
+\subsubsection{Query 3}
+\textbf{Result set}: 1 document
+
+\textbf{Single-run measurements}:
+\begin{itemize}
+\item with\_limits: 0.606s (warm), 1.949s (cold)
+\item no\_limit: 0.530s (warm), 0.404s (cold) - anomaly: no-limit faster
+\item count: 0.002s (warm), 0.002s (cold)
+\end{itemize}
+
+\subsubsection{Query 4}
+\textbf{Result set}: 972,664 documents
+
+\textbf{Single-run measurements}:
+\begin{itemize}
+\item with\_limits: 2.158s (warm), 2.379s (cold)
+\item no\_limit: 5.825s (warm), 15.461s (cold)
+\item count: 2.288s (warm), 3.026s (cold)
+\end{itemize}
+
+\subsubsection{Query 5}
+\textbf{Result set}: 1,545,999 documents
+
+\textbf{Single-run measurements}:
+\begin{itemize}
+\item with\_limits: 0.010s (warm), 0.011s (cold)
+\item no\_limit: 46.053s (warm), 44.128s (cold)
+\item count: 0.153s (warm), 0.194s (cold)
+\end{itemize}
+
+\subsubsection{Query 6}
+\textbf{Result set}: 12,683 documents
+
+\textbf{10-run statistics (warm cache)}:
+\begin{itemize}
+\item with\_limits: Mean 1.0004s, Median 0.7183s, Std Dev 0.8847s
+\item no\_limit: Mean 6.2175s, Median 5.0542s, Std Dev 3.3433s
+\item count: Mean 5.8199s, Median 5.6805s, Std Dev 0.5742s
+\end{itemize}
+
+\subsection{Raw Performance Data}\label{app:raw-performance-data}
+
+This section provides the complete timing measurements for all 10 runs where available. All times are in seconds. We present data from both execution patterns: consecutive (each query run 10 times in succession) and mixed workload (all queries executed in sequence, pattern repeated 10 times).
+
+\subsubsection[Execution Patterns]{Performance Summary by Execution Pattern}
+
+\begin{table}[!tbph]
+\centering
+\caption[Mean Performance Comparison]{Mean Performance Comparison: Consecutive vs Mixed Workload (seconds)}
+\begin{tabular}{l l r r r}
+\toprule
+Query & Variant & Consecutive & Mixed & Difference \\
+\midrule
+Q1 & with\_limits & 0.382 & 2.084 & +445.7\% \\
+Q1 & no\_limit & 0.542 & 1.568 & +189.5\% \\
+Q1 & count & 0.388 & 0.426 & +9.9\% \\
+\midrule
+Q2 & with\_limits & 3.218 & 6.234 & +93.7\% \\
+Q2 & no\_limit & 3.145 & 3.850 & +22.4\% \\
+Q2 & count & 3.178 & 3.176 & -0.1\% \\
+\midrule
+Q3 & with\_limits & 0.532 & 1.220 & +129.1\% \\
+Q3 & no\_limit & 0.490 & 0.596 & +21.7\% \\
+Q3 & count & 0.002 & 0.002 & +5.1\% \\
+\midrule
+Q4 & with\_limits & 2.028 & 2.606 & +28.5\% \\
+Q4 & no\_limit & 4.923 & 9.584 & +94.7\% \\
+Q4 & count & 2.373 & 2.739 & +15.4\% \\
+\midrule
+Q5 & with\_limits & 0.007 & 0.008 & +18.5\% \\
+Q5 & no\_limit & 16.222 & 22.847 & +40.8\% \\
+Q5 & count & 0.202 & 0.183 & -9.7\% \\
+\midrule
+Q6 & with\_limits & 0.727 & 1.524 & +109.5\% \\
+Q6 & no\_limit & 5.042 & 5.313 & +5.4\% \\
+Q6 & count & 5.790 & 5.569 & -3.8\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsubsection{Query 1 Raw Data (10 runs)}
+\begin{verbatim}
+with_limits: [0.3779, 0.3736, 0.3872, 0.3731, 0.3694,
+              0.3918, 0.3695, 0.3871, 0.3529, 0.3996]
+no_limit:    [0.6049, 0.4974, 0.4901, 0.4947, 0.4867,
+              0.5287, 0.5368, 0.5165, 0.5079, 0.5217]
+count:       [0.3910, 0.3894, 0.4059, 0.4109, 0.3825,
+              0.4039, 0.3981, 0.3823, 0.4193, 0.3722]
+\end{verbatim}
+
+\subsubsection{Query 2 Raw Data (10 runs)}
+\begin{verbatim}
+with_limits: [3.6519, 3.0142, 2.8936, 3.1451, 3.1483,
+              3.8503, 4.0126, 3.1790, 3.4222, 2.9458]
+no_limit:    [2.8101, 3.3559, 3.2556, 3.2549, 3.2929,
+              3.5058, 3.3209, 3.2788, 3.2890, 3.1996]
+count:       [3.1266, 3.4523, 3.2568, 3.0593, 3.3792,
+              3.9685, 3.6320, 3.6291, 3.1704, 3.5051]
+\end{verbatim}
+
+\subsubsection{Query 3 Raw Data}
+No multi-run data available. Single-run measurements provided in performance summary.
+
+\subsubsection{Query 4 Raw Data}
+Partial data available (count variant only, 10 runs):
+\begin{verbatim}
+count: [3.4094, 2.3685, 2.2593, 2.3734, 2.3048,
+        2.1437, 2.0668, 2.1142, 2.2065, 2.3175]
+Mean: 2.3564s, Std Dev: 0.3651s
+\end{verbatim}
+Note: with\_limits and no\_limit data not captured due to log format differences.
+
+\subsubsection{Query 5 Raw Data}
+Partial data available (count variant only, 10 runs):
+\begin{verbatim}
+count: [0.2160, 0.3685, 0.4206, 0.1899, 0.1534,
+        0.2007, 0.1702, 0.1755, 0.2145, 0.1641]
+Mean: 0.2273s, Std Dev: 0.0867s
+\end{verbatim}
+Note: with\_limits and no\_limit data not captured due to log format differences.
+
+\subsubsection{Query 6 Raw Data (10 runs)}
+\begin{verbatim}
+with_limits: [3.6530, 0.6718, 0.7134, 0.7233, 0.7432,
+              0.7335, 0.6538, 0.6839, 0.6867, 0.7410]
+no_limit:    [16.2243, 5.0277, 4.9351, 5.0062, 5.0807,
+               5.1244, 5.0322, 4.8431, 5.0006, 5.0012]
+count:       [7.0543, 5.7295, 5.3885, 5.0890, 5.7084,
+              5.9244, 5.3669, 5.6526, 6.0090, 6.2762]
+\end{verbatim}
+
+\subsection{AQL Queries for Exemplar Evaluation}\label{app:aql-queries}
+
+This section provides the complete AQL queries used in the performance evaluation of \system. Each query has three variants: with\_limits (returns 50 results), no\_limit (returns all results), and count (returns only the count).
+
+The rationale for limiting the results to 50 is the recognition that for human search capabilities, if the number is ``too big'' it impedes the ability to find it. We expect that a fully functional query tool will adapt to this by using additional techniques to refine the results. The ability to quickly determine the size of a result set provides an effective way to minimize user frustration.
+
+\textbf{Complete Query Listings}: The full AQL implementations for all six queries (18 variants total) are available in the thesis project repository at \url{https://github.com/tonylmason/indaleko-thesis-evaluation} in the \texttt{aql\_queries/} directory. Each query file includes detailed comments explaining the query logic, parameter bindings, and performance optimizations.
+
+\subsubsection{Query Design Considerations}\label{app:query-design}
+
+Several queries in our evaluation required special consideration:
+
+\textbf{Query 2}: This query requires synthetic metadata construction to test the full multi-dimensional memory pattern. The UPI envisions activity information being available to infer contextual relationships between users and systems.
+
+\textbf{Query 3}: This query demonstrates the need for rich social context metadata, including collaboration patterns, shared document contexts, and temporal relationship information that would be captured in a fully functional system.
+
+\subsubsection{Analysis}\label{app:supp-eval:analysis}
+
+The queries presented in this section demonstrate the utility of the UPI in addressing a variety of information retrieval tasks. The queries are designed to be open-ended, allowing for exploration and refinement based on user needs. The results indicate that the UPI is capable of efficiently handling complex queries, leveraging its indexing and search capabilities to provide relevant results.
+
+What we learned in constructing these queries related to tuning the underlying database technology to enable rapid response. Even with nominal tuning, the queries were far faster than what we saw with existing storage search services, even though the UPI consisted of more data than any one of the other search services considered.
+
+\subsection{Ablation Results}\label{app:ablation-results}
+
+In \autoref{sec:ablation-config} we described the configuration. This section provides the configuration files used for the three rounds of ablation testing.  Each configuration file specifies the test and control activity types, the semantic topics, the number of queries per topic, the number of truth and noise documents, and other parameters.
+
+
+\subsubsection[Controlled Three Round]{Three Round with Control Configuration}\label{sec:ablation-config:three-round-control}
+\begin{lstlisting}[language=TOML, caption={Ablation Three Round test configuration file (Test 1)}, label={lst:ablation-config-test1}]
+[test1]
+test_activity_types = ["MUSIC", "SOCIAL", "STORAGE", "TASK"]
+control_activity_types = ["COLLABORATION", "LOCATION"]
+semantic_topics = [
+  "African elephant",
+  "Bengal tiger",
+  "Galápagos tortoise",
+  "Komodo dragon",
+  "University of Oxford",
+  "University of Cape Town",
+  "National University of Singapore",
+  "University of São Paulo",
+  "Inca Trail to Machu Picchu",
+  "Climbing Mount Kilimanjaro",
+  "Scuba diving the Great Barrier Reef",
+  "Trekking in Patagonia",
+  "Nelson Mandela",
+  "Mahatma Gandhi",
+  "Gabriela Mistral",
+  "Malala Yousafzai",
+  "Analects of Confucius",
+  "Ubuntu philosophy",
+  "Advaita Vedanta",
+  "Stoicism"
+]
+queries_per_topic = 0
+truth_count = 5
+noise_count = 45
+noise_count_per_pattern = 1
+random_seed = 42
+statistical_alpha = 0.05
+desired_power = 0.8
+target_effect_size = 0.1
+test_type = "paired_proportions"
+exemplar_queries = [
+    "Where did I save the PDF on stoicism mom sent me last month?"
+    "I need to find the files I created for my book about scuba diving in the great barrier reef",
+    "I took pictures of the Komodo dragon that lives in the garden at the University of Oxford",
+    "I need to find where I saved a file that Mahatma Gandhi sent me on Signal.",
+    "When I was working on that budget spreadsheet I was listening to Lady Gaga.",
+    "I saved a file about widgets last month, I don't recall exactly when or where, but I do remember I went to the University of São Paulo the following week."
+]
+
+[test2]
+test_activity_types = ["COLLABORATION", "LOCATION", "STORAGE", "TASK"]
+control_activity_types = ["SOCIAL", "MUSIC"]
+semantic_topics=[
+  "David Unaipon",
+  "Deb Haaland",
+  "Aili Keskitalo",
+  "Raoni Metuktire",
+  "Lake Vostok",
+  "Great Slave Lake",
+  "Lake Turkana",
+  "Lake Karakul",
+  "La Paz",
+  "Lhasa",
+  "Leadville",
+  "Leh",
+  "Didgeridoo",
+  "Hang Drum",
+  "Mbira",
+  "Waterphone",
+  "Middlemist's Red",
+  "Ghost Orchid",
+  "Franklinia",
+  "Jade Vine"
+]
+queries_per_topic = 0
+truth_count = 5
+noise_count = 45
+noise_count_per_pattern = 1
+random_seed = 43
+statistical_alpha = 0.05
+desired_power = 0.8
+target_effect_size = 0.1
+test_type = "paired_proportions"
+exemplar_queries = [
+    "Are the photos mom took of the Middlemist's Red on the laptop or my phone?",
+    "Aili Keskitalo sent me a PDF about Franklinia last month while I was visiting Lake Karakul.",
+    "Deb Haaland from Leadville shared a music video with me on Discord and I'm trying to find it.",
+    "Where is that conference paper Raoni Metuktire sent me - I know I saved it somewhere, I just don't remember where.",
+    "How many photos did I take at Lake Turkana last year and where did I put them?"
+]
+
+[test3]
+test_activity_types = ["COLLABORATION", "LOCATION", "MUSIC", "SOCIAL"]
+control_activity_types = ["STORAGE", "TASK"]
+semantic_topics = [
+  "Mary Anning",
+  "Jeanne Villepreux-Power",
+  "Rosalind Franklin",
+  "Alice Ball",
+  "Giant's Causeway",
+  "Eye of the Sahara",
+  "Stone Forest",
+  "Moeraki Boulders",
+  "One Hundred Years of Solitude",
+  "The Tale of Genji",
+  "The Master and Margarita",
+  "The Three-Body Problem",
+  "Eyak",
+  "Dalmatian",
+  "Livonian",
+  "Manx",
+  "Invoice",
+  "Purchase Order",
+  "Balance Sheet",
+  "Non-Disclosure Agreement"
+]
+queries_per_topic = 0
+truth_count = 5
+noise_count = 45
+noise_count_per_pattern = 1
+random_seed = 44
+statistical_alpha = 0.05
+desired_power = 0.8
+target_effect_size = 0.1
+test_type = "paired_proportions"
+exemplar_queries = [
+    "I know I downloaded the article about the Three-Body Problem, where did it go?",
+    "Last month I prepared the Balance Sheet and sent it to Jeanne Villepreux-Power and now I need to find it.",
+    "Get that Non-Disclosure agreement from OneDrive and send it to Mary Anning.",
+    "Where did I put that crash dump file Rosalind Franklin sent me last week?",
+    "I know you sent me that article about Dalmatian, did I save it in Dropbox?"
+]
+\end{lstlisting}
+
+Note: a value of 0 for \texttt{queries\_per\_topic} means that the number of queries required is computed, based upon \texttt{statistical\_alpha}, \texttt{desired\_power}, and \texttt{target\_effect\_size}.  The number of queries is then set to the minimum number of queries required to achieve the desired power.
+
+\subsubsection[No Control One Round]{One Round, No Control}\label{sec:ablation-config:one-round-no-control}
+
+\begin{lstlisting}[language=TOML, caption={Ablation Single Round All Type}, label={lst:ablation-config-one-round-no-control}]
+[all_activity]
+test_activity_types = ["MUSIC", "SOCIAL", "STORAGE", "TASK", "COLLABORATION", "LOCATION"]
+semantic_topics = [
+  "African elephant",
+  "Bengal tiger",
+  "Galápagos tortoise",
+  "Komodo dragon",
+  "University of Oxford",
+  "University of Cape Town",
+  "National University of Singapore",
+  "University of São Paulo",
+  "Inca Trail to Machu Picchu",
+  "Climbing Mount Kilimanjaro",
+  "Scuba diving the Great Barrier Reef",
+  "Trekking in Patagonia",
+  "Nelson Mandela",
+  "Mahatma Gandhi",
+  "Gabriela Mistral",
+  "Malala Yousafzai",
+  "Analects of Confucius",
+  "Ubuntu philosophy",
+  "Advaita Vedanta",
+  "Stoicism",
+  "La Llorona",
+  "The Tale of the Bamboo Cutter",
+  "Panchatantra",
+  "The Tale of the Firebird",
+  "Pripyat",
+  "Hashima Island",
+  "Kolmanskop",
+  "Hatra",
+  "Skocjan Caves",
+  "Cango Caves",
+  "Tham Lod",
+  "Gouffre Berger",
+  "Giraffe Weevil",
+  "Giant Weta",
+  "Atlas Moth",
+  "Assassin Bug",
+  "Resume.pdf",
+  "TaxReturn2024.pdf",
+  "VacationPhotos.zip",
+  "RecipeCollection.docx",
+  "David Unaipon",
+  "Deb Haaland",
+  "Aili Keskitalo",
+  "Raoni Metuktire",
+  "Lake Vostok",
+  "Great Slave Lake",
+  "Lake Turkana",
+  "Lake Karakul",
+  "La Paz",
+  "Lhasa",
+  "Leadville",
+  "Leh",
+  "Didgeridoo",
+  "Hang Drum",
+  "Mbira",
+  "Waterphone",
+  "Middlemist's Red",
+  "Ghost Orchid",
+  "Franklinia",
+  "Jade Vine",
+  "Mary Anning",
+  "Jeanne Villepreux-Power",
+  "Rosalind Franklin",
+  "Alice Ball",
+  "Giant's Causeway",
+  "Eye of the Sahara",
+  "Stone Forest",
+  "Moeraki Boulders",
+  "One Hundred Years of Solitude",
+  "The Tale of Genji",
+  "The Master and Margarita",
+  "The Three-Body Problem",
+  "Eyak",
+  "Dalmatian",
+  "Livonian",
+  "Manx",
+  "Invoice",
+  "Purchase Order",
+  "Balance Sheet",
+  "Non-Disclosure Agreement"
+]
+queries_per_topic = 0
+truth_count = 5
+noise_count = 45
+noise_count_per_pattern = 1
+random_seed = 42
+statistical_alpha = 0.01
+desired_power = 0.99
+target_effect_size = 0.01
+test_type = "paired_proportions"
+exemplar_queries = [
+    "I am looking for an invoice from last winter, the vendor was Alice Ball and they are based out of the Stone Forest",
+    "I saved some research articles about Jade Vine but I don't recall where I saved them.",
+    "Last week I met with David Unaipon and shared my resume with them",
+    "Show me docx files that I created last year at the conference at Lake Vostok.",
+    "I saved a file about widgets last month, I don't recall exactly when or where, but I do remember I met Gabriela Mistral that day."
+]
+\end{lstlisting}
+
+In \autoref{tab:synthetic-queries}, we present the complete set of synthetic data queries used for evaluation and their corresponding features.
+
+\input{draftchapters/query_feature_matrix_vertical_labels.tex}
+
+\subsection{LLM-Based Tool Usage}\label{app:llm-tool-usage}
+
+In \autoref{fig:llm-architecture}, we illustrate the architecture of the LLM-based tools developed for \system.
+
+\input{appendices/llm-tool-usage.tex}
+
+\subsection{Ablation Study Data Models}\label{app:ablation-data-models}
+
+This section provides the complete Python dataclass definitions used in the ablation study framework.
+
+\subsubsection{Object Data Model}
+
+\begin{lstlisting}[language=python, caption=Object dataclass for Ablation study,label=lst:app:datamodel:object]
+import enum
+from uuid import UUID, uuid4
+
+from .ablation_base import AblationData
+from pydantic import Field, AwareDatetime
+
+class AblationMimeType(str, enum.Enum):
+    """Enum for MIME types."""
+    TEXT = "text/plain"
+    IMAGE = "image/jpeg"
+    VIDEO = "video/mp4"
+    AUDIO = "audio/mpeg"
+    APPLICATION = "application/json"
+    PDF = "application/pdf"
+    DOCX = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+    XLSX = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+
+class AblationObject(AblationData):
+    """This represents a file object in the ablation data model."""
+
+    ObjectIdentifer: UUID = Field(default_factory=uuid4, description="Unique identifier for the object.")
+    MimeType : AblationMimeType = Field(..., description="MIME type of the object.")
+    FileName: str = Field(..., description="Name of the file.")
+    Size: int = Field(..., description="Size of the file in bytes.")
+    CreateTime: AwareDatetime = Field(..., description="Creation date and time of the file.")
+    LastModifiedTime: AwareDatetime = Field(..., description="Last time data in file was changed.")
+    LastAccessTime: AwareDatetime = Field(..., description="Last access date and time of the file.")
+    LastChangeTime: AwareDatetime = Field(..., description="Last time metadata was changed.")
+    Semantics: list[str] = Field(default_factory=list, description="List of semantic tags associated with the object.")
+\end{lstlisting}
+
+\subsubsection{Activity Data Model}
+
+\begin{lstlisting}[language=python, caption=Activity stream dataclass for Ablation study, label=lst:app:datamodel:activity]
+from enum import IntEnum, auto
+
+from pydantic import AwareDatetime
+
+from .ablation_base import AblationData
+
+class ActivityDataType(IntEnum):
+    """Define the type of activity stream."""
+    COLLABORATION = auto()
+    LOCATION = auto()
+    MUSIC = auto()
+    SOCIAL = auto()
+    STORAGE = auto()
+    TASK = auto()
+
+    def __str__(self) -> str:
+        """Return the string representation of the enum."""
+        return self.name
+
+class ActivityData(AblationData):
+    """Base class for semantic data."""
+
+    DataType: ActivityDataType
+    StartTime: AwareDatetime
+    EndTime: AwareDatetime
+\end{lstlisting}
+
+\subsubsection{Query Data Model}
+
+\begin{lstlisting}[language=python, caption=Query dataclass for Ablation study, label=lst:app:datamodel:query]
+from .ablation_base import AblationData
+
+class AblationQuery(AblationData):
+    """This represents a query in the ablation data model."""
+
+    Query: str
+    QueryBase: str
+    QueryFilters: list[str]
+\end{lstlisting}
+
+\subsection{LLM Query Generation Details}\label{app:llm-query-generation}
+
+This section provides detailed examples of the LLM-based natural language query processing pipeline used in Indaleko.
+
+\subsubsection{Query Generation Prompt Template}
+
+\begin{lstlisting}[language=python, caption=Query generation prompt for LLM]
+return f"""
+You are an expert in storage-centric file-search queries. Here are {len(examples)} exemplar queries to model:
+
+{ex_block}
+
+Generate {count} new queries similar to the examples above but with diverse topics and contexts.
+Focus on:
+- Temporal context ("last week", "yesterday", "during vacation")
+- Activity context ("while listening to music", "during conference call")
+- Social context ("documents shared with Dr. Smith", "files from my colleague")
+- Device context ("files created on my phone", "photos from laptop")
+- Semantic context ("PDFs about climate change", "spreadsheets with budget data")
+
+Return only the queries, one per line.
+"""
+\end{lstlisting}
+
+\subsubsection{Example Query Translations}
+
+This section demonstrates how natural language queries are translated into AQL database operations:
+
+\textbf{Example 1: Temporal and File Type Query}
+\begin{itemize}
+\item Natural Language: "Find all .docx files I created late at night last weekend"
+\item Generated AQL:
+\begin{lstlisting}[language=AQL]
+FOR doc IN Objects
+  FILTER doc.Timestamps[* FILTER CURRENT.Label == '6b3f16ec-52d2-4e9b-afd0-e02a875ec6e6'].Value
+    ANY >= '2025-04-26T22:00:00Z' AND <= '2025-04-27T06:00:00Z'
+  FILTER REGEX_TEST(doc.Label, '\\.docx$', true)
+  RETURN doc
+\end{lstlisting}
+\end{itemize}
+
+\textbf{Example 2: Activity Integration Query}
+\begin{itemize}
+\item Natural Language: "Show me files I looked at while listening to Taylor Swift on my laptop"
+\item Generated AQL:
+\begin{lstlisting}[language=AQL]
+FOR activity IN ActivityContext
+  FILTER activity.ActivityType == 'MUSIC'
+  FILTER CONTAINS(activity.Details.artist, 'Taylor Swift')
+  FOR doc IN Objects
+    FILTER activity.StartTime <= doc.LastAccessTime <= activity.EndTime
+    FILTER doc.Device == 'laptop'
+    RETURN DISTINCT doc
+\end{lstlisting}
+\end{itemize}
+
+\textbf{Example 3: Semantic Understanding Query}
+\begin{itemize}
+\item Natural Language: "I need those reports about the widget recall - remember, the ones with charts"
+\item Generated AQL:
+\begin{lstlisting}[language=AQL]
+FOR doc IN Objects
+  FILTER CONTAINS(LOWER(doc.Label), 'report')
+  FILTER CONTAINS(LOWER(doc.SemanticContent), 'widget recall')
+  FILTER CONTAINS(LOWER(doc.SemanticContent), 'chart')
+  RETURN doc
+\end{lstlisting}
+\end{itemize}
+
+These examples illustrate several key aspects of the UPI's query capabilities:
+\begin{itemize}
+\item \textbf{Temporal reasoning}: The LLM correctly interprets relative time expressions like "last weekend" and "late at night" into specific timestamp ranges
+\item \textbf{Activity integration}: Complex joins between metadata and memory anchor collections enable queries about concurrent activities
+\item \textbf{Semantic understanding}: The system translates vague descriptions ("those reports... the ones with charts") into concrete database predicates
+\item \textbf{Multi-dimensional filtering}: Queries combine storage metadata, semantic content, and memory anchors seamlessly
+\end{itemize}
+
+\subsection{Ablation Study Supplemental Visualizations}\label{app:ablation-supplemental}
+
+This section provides additional visualizations from the ablation study presented in \autoref{sec:eval-ablation}. While the main text presents the combined comparison figure (\autoref{fig:ablation-combined}), these supplementary figures provide detailed individual configuration views and alternative perspectives on the data for readers seeking more detailed analysis.
+
+\subsubsection{Individual Configuration Line Plots}
+
+These line plots show the detailed precision degradation patterns for each configuration separately, complementing the combined view presented in the main text.
+
+\begin{comment}
+\begin{itemize}
+\item \href{Configuration 1}{https://github.com/ubc-systopia/indaleko/figures/ablation_study_config1.pdf} This configuration uses a smaller number of filters (4) and fewer noise documents (16), allowing for a more granular view of how precision degrades as filters are removed. The steep decline in precision illustrates the critical importance of memory anchors in the control group design~\footnote{\url{https://github.com/ubc-systopia/indaleko/figures/ablation_study_config1.pdf}}.
+\item \href{Configuration 2}{https://github.com/ubc-systopia/indaleko/figures/ablation_study_config2.pdf} This configuration uses a larger number of filters (6) and more noise documents (64), providing a broader view of precision trends. The more gradual decline in precision suggests that the additional filters help maintain retrieval effectiveness, even as noise increases~\footnote{\url{https://github.com/ubc-systopia/indaleko/figures/ablation_study_config2.pdf}}.
+\end{itemize}
+\end{comment}
+
+\begin{ubclandscape}
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=0.95\textheight]{figures/ablation_study_config1.pdf}
+  \caption[Configuration 1 (T=5, N=16) Ablation Results]{Configuration 1 (T=5, N=16) ablation results showing precision degradation as filters are removed. Each noise document represents a specific filter combination ($2^4 = 16$ combinations). The steep decline from 1.0 to 0.17 demonstrates the critical importance of memory anchors in the control group design. Error bars represent standard deviation across experimental runs.}
+  \label{fig:config1:line:appendix}
+\end{figure}
+\end{ubclandscape}
+
+% Configuration 2 - Line Plot
+\begin{ubclandscape}
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=0.95\textheight]{figures/ablation_study_config2.pdf}
+  \caption[Configuration 2 (T=5, N=64) Ablation Results]{Configuration 2 (T=5, N=64) ablation results showing more gradual precision degradation compared to Configuration 1. Each noise document represents a specific filter combination ($2^6 = 64$ combinations). Despite the higher noise complexity, this configuration maintains higher precision levels, though still exhibiting substantial degradation when multiple filters are removed.}
+  \label{fig:config2:line:appendix}
+\end{figure}
+\end{ubclandscape}
+
+\subsubsection{Configuration 1 Supplemental Figures}
+\label{fig:config1:ranked:appendix}
+\label{fig:config1:effects:appendix}
+
+The supplemental figures may be found at:
+
+\begin{itemize}
+  \item \href{https://github.com/ubc-systopia/Indaleko/blob/main/figures/config1_analysis_plots_ranked.pdf}{Configuration 1 Ranked Plot} - This figure shows the ranked precision drops for filter combinations in Configuration 1~\footnote{\url{https://github.com/ubc-systopia/Indaleko/blob/main/figures/config1_analysis_plots_ranked.pdf}}.
+  \item \href{https://github.com/ubc-systopia/Indaleko/blob/main/figures/config1_analysis_plots_effects.pdf}{Configuration 1 Effects Plot} - This figure provides effect sizes with confidence intervals for the 15 most impactful filter combinations in Configuration 1~\footnote{\url{https://github.com/ubc-systopia/Indaleko/blob/main/figures/config1_analysis_plots_effects.pdf}}.
+\end{itemize}
+
+\begin{comment}
+
+Figure \ref{fig:config1:ranked:appendix} shows the ranked precision drops for filter combinations in Configuration 1.
+
+Figure \ref{fig:config1:effects:appendix} provides effect sizes with confidence intervals for the 15 most impactful filter combinations in Configuration 1, illustrating the statistical reliability of the results.
+
+% Configuration 1 - Ranked Plot
+\begin{sidewaysfigure}[!htbp]
+  \centering
+  \includegraphics[width=0.95\textwidth]{figures/tony_run_1517/analysis_plots_ranked.png}
+  \caption[Configuration 1 (T=5, N=16) Ranked Plot]{Ranked precision drops for filter combinations in Configuration 1. This visualization shows the 10 most impactful filter combinations ordered by their effect on precision, ranging from -0.77 to -0.83. The steep decline illustrates how certain filter combinations (particularly those involving Collaboration, Location, and Music) have disproportionately large impacts on retrieval effectiveness.}
+  \label{fig:config1:ranked:appendix}
+\end{sidewaysfigure}
+
+% Configuration 1 - Effects Plot
+\begin{sidewaysfigure}[!htbp]
+  \centering
+  \includegraphics[width=0.95\textwidth]{figures/tony_run_1517/analysis_plots_effects.png}
+  \caption[Configuration 1 (T=5, N=16) Effects Plot]{Effect sizes with confidence intervals for the 15 most impactful filter combinations in Configuration 1. Effect sizes cluster around -0.8 for the most effective combinations, with narrow confidence intervals indicating high statistical reliability. This plot complements the ranked visualization by showing the uncertainty bounds for each measurement.}
+  \label{fig:config1:effects:appendix}
+\end{sidewaysfigure}
+\end{comment}
+
+\subsubsection{Configuration 2 Supplemental Figures}
+
+\begin{itemize}
+  \item \href{https://github.com/ubc-systopia/Indaleko/blob/main/figures/config2_analysis_plots_ranked.png}{Configuration 2 Ranked Plot} - This figure shows the ranked precision drops for filter combinations in Configuration 2~\footnote{\url{https://github.com/ubc-systopia/Indaleko/blob/main/figures/config2_analysis_plots_ranked.png}}.
+  \item \href{https://github.com/ubc-systopia/Indaleko/blob/main/figures/config2_analysis_plots_effects.png}{Configuration 2 Effects Plot} - This figure provides effect sizes with confidence intervals for the 15 most impactful filter combinations in Configuration 2~\footnote{\url{https://github.com/ubc-systopia/Indaleko/blob/main/figures/config2_analysis_plots_effects.png}}.
+\end{itemize}
+
+\begin{comment}
+Figure \ref{fig:config2:ranked:appendix} shows the ranked precision drops for filter combinations in Configuration 2.
+
+Figure \ref{fig:config2:effects:appendix} provides effect sizes with confidence intervals for the 15 most impactful filter combinations in Configuration 2, illustrating the statistical reliability of the results.
+
+
+% Configuration 2 - Ranked Plot
+\begin{sidewaysfigure}[!htbp]
+  \centering
+  \includegraphics[width=0.9\textwidth]{figures/tony_big_results_3/analysis_plots_ranked.png}
+  \caption[Configuration 2 (T=5, N=64) Ranked Plot]{Ranked precision drops for filter combinations in Configuration 2. Without control groups, this configuration shows a wider range of effects (-0.35 to -0.60) with a more gradual decline than Configuration 1. The pattern suggests that filter relevance varies significantly when all combinations are tested without controls.}
+  \label{fig:config2:ranked:appendix}
+\end{sidewaysfigure}
+
+% Configuration 2 - Effects Plot
+\begin{sidewaysfigure}[!htbp]
+  \centering
+  \includegraphics[width=0.9\textwidth]{figures/tony_big_results_3/analysis_plots_effects.png}
+  \caption[Configuration 2 (T=5, N=64) Effects Plot]{Effect sizes with confidence intervals for Configuration 2. The wider confidence intervals compared to Configuration 1 reflect the increased variability when testing without control groups. Peak effect sizes around -0.6 confirm that multi-filter combinations still produce substantial precision degradation even in a more diverse filter environment.}
+  \label{fig:config2:effects:appendix}
+\end{sidewaysfigure}
+\end{comment}

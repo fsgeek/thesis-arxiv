@@ -1,0 +1,81 @@
+\chapter*{Preface}
+\addcontentsline{toc}{chapter}{Preface}
+\label{chap:preface}
+
+\noindent
+
+\begin{comment}
+In December 2021 I proposed my thesis. The thesis was generally well-received. The committee did provide me with important feedback:
+
+\begin{quote}
+    The main concern raised by all committee members is the scope of the implementation Tony proposed.
+    The committee discourages that Tony just build, and would like him to focus on the problem that will be solved.
+    To that end, they encourage that he imagine that his proposed system actually existed in full, as a means to
+    better identify the problem he will solve and the contribution that he will make.
+    This ``thought exercise'' needs to be very contained, on the order of hours,
+    rather than weeks or months.
+\end{quote}
+
+This thesis represents my answer to this question.  In doing this, I spectacularly failed to adhere to their admonishment: ``This `thought exercise' needed to be very contained,
+on the order of hours, rather than weeks or months.''
+
+Almost four years later, I have my answer and it has profoundly shaped this work.  I am grateful to my supervisors for their patience and support during this process.
+
+I hope that this thesis is a worthy contribution to the field of Computer Science.
+\end{comment}
+
+\section*{Generative AI}
+\label{sec:generative-ai}
+\noindent
+
+Pursuant to the current published policy of UBC:
+
+\begin{quote}
+The substantive (i.e., non-editorial) use by graduate students of Generative AI tools and outputs must be done with full transparency and with the approval of the academic(s) responsible for evaluating the given work in question -- course instructor, research supervisor, or other advisor as appropriate. Students must proactively obtain such approvals, and document in writing any use of GenAI in their work. Students themselves are solely responsible for ensuring that their use of GenAI and all work produced is in alignment with program-level guidelines and university policies on student Academic Misconduct and Scholarly integrity.
+\end{quote}
+
+\begin{comment}
+Generative AI is a \textbf{significant} aspect of this thesis. The day after I defended my thesis proposal I found a message in my e-mail box extolling the virtues of GPT-3, which was the basis of Microsoft's Copilot project.  I withhold that researcher's name. It was an e-mail newsletter they send out periodically but in it they said: ``I usually have a pretty strict privacy policy regarding not sharing these newsletters, but in this case it's even more serious since the makers of GPT-3 have very strict rules against sharing freely on social media and other platforms.''
+
+Large Language Models (LLM) turned out to provide an answer to my committee's question. For the past several years I have used them extensively, including in virtually all aspects of this thesis. I discuss my usage in greater detail in \autoref{chap:generative-ai}. The key ways in which I have employed Generative AI:
+
+\begin{itemize}
+\item I have used them as a core component of my system, to demonstrate that the Unified Personal Index (UPI) is an \emph{enabling} mechanism that creates a novel way in which users can interact with their own data. The LLM started as a convenient bridge between natural language and the query language of the database but has evolved into substantially more: a conversational interface that transitions from \emph{search} to \emph{finding}.
+\item I have used them to create diagrams and drawings based upon my actual work.
+\item I have used them to review, critique, and suggest changes to my work.  They did not \emph{create} my work, but they did help me to refine it.
+\item I have used them to find relevant documentation to ensure that I understand how to use the specific tools I used in my implementation.
+\item I have used them to perform literature searches.
+\item I have used them to create code that I now use in part of the implementation. An example of this usage is the creation of ``activity stream providers.'' Indeed, this becomes part of the evaluation, because the ability to quickly realize a new activity data generator is useful.
+\item I have used them to build a GUI front-end for interacting with Indaleko.
+\item I have used them to understand the rapidly evolving utility of Generative AI, its limitations, and its potential to be abused.
+\end{itemize}
+
+What I have not used them for is to formulate the key ideas in this thesis or to answer the question given to me by the committee, which are the critical aspects of my research.  This research started before LLMs entered public consciousness.  Their benefit is they gave me the tools to realize the vision of a human-focused system that facilitated \emph{finding} versus focused on the tool traditionally used as a poor substitute: \emph{search}.
+
+I submit to my committee and to those reading this, that this thesis is an example of how Generative AI can be used to accelerate research: not by replacing critical but by facilitating it.
+
+This work has benefited immensely from my collaboration with several AI systems: ChatGPT (OpenAI), Claude (Anthropic), Grok (xAI), Bard (Google), and Deepseek. While university guidelines and academic conventions typically frame AI as tools rather than collaborators, my experience has been more nuanced. These systems have functioned as intellectual partners in the development of this thesis, offering perspectives, challenging assumptions, and helping to refine ideas in ways that transcend mere tool use. This collaboration exemplifies the very reciprocal human-AI relationship that the thesis itself explores. Their contributions represent not just technical assistance but a new model of knowledge creation that bridges human creativity with AI capabilities, precisely the kind of harmonious integration that the UPI architecture seeks to achieve between human memory patterns and digital systems.
+\end{comment}
+
+Generative AI was used in this thesis for code generation, literature review, editorial review, and diagram creation, as detailed in \autoref{chap:generative-ai}. The author attests that all key ideas and research contributions are original.
+
+\section*{Contributions}
+
+In keeping with UBC's preface requirements, this section sets out a statement indicating my contribution to the following:
+
+\begin{description}
+    \descitem{Identification of the research questions}{the core research question, namely how do we improve the ability of users to find their own data, was one that I proposed prior to joining UBC, and it has been the focus of the research described within this document.  Having said that, the specifics of this work, like most scholarly work, has been based upon a continuing collaboration with my supervisors, committee members, and other researchers.  I am grateful to them for their support and guidance.}
+    \descitem{Design of the research program}{the design of the research program was a collaborative effort between myself and my supervisors.  I am grateful to them for their support and guidance.}
+    \descitem{Implementation of the research program}{the implementation of the research program was a collaborative effort between myself and my supervisors, and the following individuals, who have contributed to portions of the prototype of the Unified Personal Index (UPI):
+        \begin{itemize}
+            \item \textbf{William Gao}, who implemented a complete tool chain for using Unstructured to extract semantic metadata from files, as well as building a Spotify activity stream provider.
+            \item \textbf{Pearl Park}, who implemented the synthetic data generator tool for use in the evaluation.
+            \item \textbf{Zachary Rintoul}, whose dataset was used for \autoref{ch:status-quo}, and who worked with me to carry out the experiments and analyze the results, both in 2023 and 2024.
+            \item \textbf{Hadi Sinaee}, who implemented a Mac file system activity stream provider as part of the UPI prototype, \system.
+        \end{itemize}
+    }
+    \descitem{Analysis of the results}{the analysis of the results was a collaborative effort between myself, my supervisors, and my committee.}
+    \descitem{Writing of the thesis}{the writing of the thesis was primarily my work, with considerable feedback from my supervisors and committee members.  I am grateful to them for their support and guidance.}
+\end{description}
+%% \subsection*{Acknowledgements}
+%% To be provided

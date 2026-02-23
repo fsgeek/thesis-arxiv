@@ -1,0 +1,98 @@
+The \system project included extensive work in building LLM-based tools to assist users in searching and evaluating the UPI system. This appendix provides a summary of the LLM-based tools that were developed, their usage, and the feedback received from users. This is not considered a part of the core thesis because these tools were only used to evaluate the UPI system and are not part of the contribution to this thesis.
+
+However, the LLM-based tools represent the answer to the question from my committee in December 2021 about how to \emph{use} Indaleko and their development has influenced the architecture, design, and implementation of \system.  This section describes some of the key aspects of their development.
+
+
+\begin{figure}[!tbph]
+    \caption[Architecture of LLM-Based Tools]{Architecture of LLM-Based Tools Supporting \system}
+    \label{fig:llm-architecture}
+    \centering
+    \resizebox{0.95\textwidth}{!}{%
+        \begin{tikzpicture}[
+        node distance=1.8cm and 2cm,
+        every node/.style={font=\sffamily},
+        box/.style={draw, rounded corners, fill=gray!10, minimum height=1.2cm, minimum width=2.8cm, align=center},
+        arrow/.style={-{Stealth}, thick}
+        ]
+
+        % Nodes
+        \node[box] (query) {Query};
+        \node[box, right=of query] (assistant) {Assistant};
+        \node[box, right=of assistant] (archivist) {Archivist};
+
+        \node[box, below=of query] (upi) {UPI\\System};
+        \node[box, below=of archivist] (record) {Archivist\\Record};
+
+        \node[left=of query] (user) {\textbf{User}};
+
+        % Arrows
+        \draw[arrow] (user) -- (query);
+        \draw[arrow] (query) -- (assistant);
+        \draw[arrow] (assistant) -- (archivist);
+
+        \draw[arrow] (query) -- node[left] {query} (upi);
+        \draw[arrow] (upi) -- node[below right] {retrieval} (record);
+        \draw[arrow] (record) -- node[right] {retrieval} (archivist);
+
+        \end{tikzpicture}
+    }%
+\end{figure}
+
+
+
+Three distinct tools were built: \textbf{Query}, \textbf{Assistant}, and \textbf{Archivist}. Each embodies a progression in capabilities, complexity, and vision:
+
+\begin{description}
+    \descitem{Query}{is a one-shot translator: from natural language to structured query.}
+    \descitem{Assistant}{introduces tool use and structured responses.}
+    \descitem{Archivist}{explores persistence, context, and long-term adaptation.}
+\end{description}
+
+Figure~\ref{fig:llm-architecture} depicts the relationship among these tools and their integration with the \system core.
+
+\subsection{Query: The First Cut}
+\label{app:llm-tool-usage-query}
+
+The \emph{Query} tool is a stateless interface that takes a natural language prompt and produces a structured query against the UPI schema. Initially implemented using the OpenAI beta Chat Completion API, which provided structured output returns, it served as a proof-of-concept for translating end-user information needs into executable form.
+
+Its role in evaluation was critical: it enabled the definition and automation of exemplar queries, and allowed us to measure recall, precision, and execution time for representative tasks. Internally, the tool captures not only results but metadata about the translation: which fields were accessed, which filters applied, and what parts of the prompt proved ambiguous.
+
+\textbf{Motivation} Provide a lightweight, prompt-driven mechanism to simulate end-user query behavior without requiring schema knowledge.
+
+\subsection{Assistant: Toward Interactive Tool Use}
+\label{app:llm-tool-usage-assistant}
+
+The \emph{Assistant} extends the Query tool with memory (within-session), tool usage, and structured reasoning. It uses the newer Requests interface to offer modular capabilities: search execution, result explanation, schema inspection, and query suggestion. These tools are bound as function-calling plugins (e.g., via OpenAI tool use APIs).
+
+This tool represents a midpoint in capability: still ephemeral, but capable of more nuanced, step-by-step interactions. Users can refine queries, ask follow-up questions, and explore partial results.
+
+\textbf{Motivation} Bridge the gap between raw queries and exploratory data analysis, offering a familiar conversational interface with access to domain-specific tools.
+
+\subsection{Archivist: Memory, Evolution, and Autonomy}
+\label{app:llm-tool-usage-archivist}
+
+The \emph{Archivist} represents a more ambitious vision: a persistent agent capable of remembering past queries, refining its behavior, and collaborating with the user over time. Its design draws heavily on the principles of mutual adaptation (e.g., \textit{ayni}), supporting a long-term cooperative relationship between user and system.
+
+\textbf{Key Capabilities}
+\begin{description}
+    \item[Prompt forwarding]{to maintain evolving state;}
+    \item[Vector-store-like similarity recall]{for past interactions;}
+    \item[Automated query pattern analysis]{(to suggest indexes, detect inefficiencies);}
+    \item[Plug-in infrastructure]{for activity data ingestion (see Section~\ref{app:activity-plugins});}
+    \item[Early-stage prompt revision logic]{inspired by LLM “metacognition.”}
+\end{description}
+
+\textbf{Motivation} Enable a persistent relationship between user and system, fostering long-term learning, adaptation, and query personalization. Archivist is not a front-end, but a collaborating peer.
+
+\subsection{Extensibility and Plug-In Infrastructure}
+\label{app:activity-plugins}
+
+One of the most powerful features of the LLM-based toolchain is its extensibility. The plug-in architecture pioneered in Archivist allows new data sources to be integrated with minimal friction.
+
+Two such plug-ins were created:
+\begin{description}
+    \descitem{NTFS USN Journal Provider}{Developed with LLM assistance, this module parses journal entries and translates them into high-granularity file activity events. Used to associate query results with episodic system activity.}
+    \descitem{Spotify Activity Provider}{Developed as part of a UGRA project, this module captures media playback history and maps it to temporal context metadata (e.g., ``files opened while listening to [artist]'').}
+\end{description}
+
+These examples support the evaluation claim that \system is easily extensible, and that even non-core developers (UGRAs, LLM agents) can meaningfully contribute.

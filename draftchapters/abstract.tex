@@ -1,0 +1,20 @@
+\chapter*{Abstract}
+\addcontentsline{toc}{chapter}{Abstract}
+
+Personal information retrieval fails when systems ignore how human memory works. While existing platforms force keyword searches across isolated silos, humans naturally recall through episodic cues like when, where, and in what context information was encountered. This dissertation presents the Unified Personal Index (UPI), a memory-aligned architecture that bridges this fundamental gap.
+
+The \system{} prototype demonstrates the UPI's feasibility on a 31-million file dataset spanning 160TB across eight storage platforms. By integrating temporal, spatial, and activity metadata into a unified graph database, \system{} enables natural language queries like ``photos near the conference venue last spring'' that existing systems cannot process.
+The implementation achieves sub-second query responses through memory anchor indexing, eliminates cross-platform search fragmentation\index{information fragmentation}, and maintains perfect precision for well-specified memory patterns.
+
+Evaluation against commercial systems (Google Drive, OneDrive, Dropbox, Windows Search) reveals that all fail on memory-based queries, returning overwhelming result sets without contextual filtering. In contrast, \system{} successfully processes multi-dimensional queries combining time, location, and activity patterns. The extensible architecture supports rapid integration of new data sources (10 minutes to 10 hours per provider) while preserving privacy through UUID-based semantic decoupling.
+
+The UPI's architectural synthesis bridges cognitive theory with distributed systems design, as demonstrated through the \system{} prototype and rigorous evaluation.
+This work transforms personal information retrieval from keyword matching to memory-aligned finding, providing immediate benefits for existing data while establishing foundations for future context-aware systems.
+
+%% This is the draft date/time stamp.
+%\vfill
+%\begin{center}
+%    \begin{sf}
+%        \fbox{Revision: \DTMnow}
+%   \end{sf}
+%\end{center}

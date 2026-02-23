@@ -1,0 +1,101 @@
+% Implementation mapping for Schema Normalization and Enrichment
+\begin{longtable}{@{}%
+  >{\raggedright\arraybackslash}p{\dimexpr0.5\linewidth-\tabcolsep\relax}%
+  >{\raggedright\arraybackslash}p{\dimexpr0.5\linewidth-\tabcolsep\relax}%
+@{}}
+\caption[Schema Normalization and Enrichment]{Schema Normalization and Enrichment Implementation Mapping (See \implementationref.)}
+\\
+\toprule
+\textbf{Feature/Component} & \textbf{Implementation Details} \\
+\midrule
+\endfirsthead
+
+\multicolumn{2}{c}%
+{\tablename\ \thetable\ -- \textit{Continued from previous page}} \\
+\toprule
+\textbf{Feature/Component} & \textbf{Implementation Details} \\
+\midrule
+\endhead
+
+\midrule
+\multicolumn{2}{r}{\textit{Continued on next page}} \\
+\endfoot
+
+\midrule
+\multicolumn{2}{r}{\textit{End of Table}} \\
+\endlastfoot
+
+
+\multicolumn{2}{c}
+                {\textbf{Activity Recorders}} \\
+\midrule
+
+BaseActivityRecorder in \codewrap{activity/recorders/base.py} & Activity context normalization and enrichment \\
+
+NTFSActivityRecorder in \codewrap{activity/recorders/storage/ntfs/recorder.py} & Normalizes NTFS activity data to unified schema \\
+
+IPLocationRecorder in \codewrap{activity/recorders/location/ip_location_recorder.py} & Normalizes IP location data \\
+
+WiFiLocationRecorder in \codewrap{activity/recorders/location/wifi_location_recorder.py} & Normalizes WiFi location data \\
+
+\codewrap{WindowsGPSLocationRecorder} in \codewrap{activity/recorders/location/windows_gps_location.py} & Normalizes Windows GPS location data \\
+
+SpotifyRecorder in \codewrap{activity/recorders/ambient/spotify_recorder.py} & Normalizes Spotify activity data \\
+
+YouTubeRecorder in \codewrap{activity/recorders/ambient/youtube_recorder.py} & Normalizes YouTube activity data \\
+
+DiscordFileRecorder in \codewrap{activity/recorders/collaboration/discord_file_recorder.py} & Normalizes Discord file sharing data \\
+
+OutlookFileRecorder in \codewrap{activity/recorders/collaboration/outlook_file_recorder.py} & Normalizes Outlook file attachment data \\
+
+CalendarRecorder in \codewrap{activity/recorders/collaboration/calendar_recorder.py} & Normalizes calendar event data \\
+
+\addlinespace[0.5em]
+\multicolumn{2}{c}
+                {\textbf{Semantic Recorders}} \\
+\midrule
+
+ChecksumRecorder in \codewrap{semantic/recorders/checksum/recorder.py} & Semantic metadata normalization and storage \\
+
+UnstructuredRecorder in \codewrap{semantic/recorders/unstructured/recorder.py} & Normalizes unstructured metadata extraction results \\
+
+ExifRecorder in \codewrap{semantic/recorders/exif/recorder.py} & Normalizes EXIF metadata to unified schema \\
+
+MimeRecorder in \codewrap{semantic/recorders/mime/recorder.py} & Stores MIME type classifications \\
+
+\addlinespace[0.5em]
+\multicolumn{2}{c}
+                {\textbf{Storage Recorders}} \\
+\midrule
+
+BaseStorageRecorder in \codewrap{storage/recorders/base.py} & Normalization of storage metadata to unified schema \\
+
+GoogleDriveRecorder in \codewrap{storage/recorders/cloud/g_drive.py} & Normalizes Google Drive metadata to unified schema \\
+
+OneDriveRecorder in \codewrap{storage/recorders/cloud/onedrive.py} & Normalizes OneDrive metadata to unified schema \\
+
+DropboxRecorder in \codewrap{storage/recorders/cloud/drop_box.py} & Normalizes Dropbox metadata to unified schema \\
+
+ICloudRecorder in \codewrap{storage/recorders/cloud/icloud.py} & Normalizes iCloud metadata to unified schema \\
+
+WindowsStorageRecorder in \codewrap{storage/recorders/local/windows/recorder.py} & Normalizes Windows filesystem metadata \\
+
+LinuxStorageRecorder in \codewrap{storage/recorders/local/linux/recorder.py} & Normalizes Linux filesystem metadata \\
+
+MacStorageRecorder in \codewrap{storage/recorders/local/mac/recorder.py} & Normalizes macOS filesystem metadata \\
+
+\addlinespace[0.5em]
+\multicolumn{2}{c}
+                {\textbf{Unified Schema}} \\
+\midrule
+
+IndalekoBaseModel in \codewrap{data_models/base.py} & Common data model with Pydantic validation \\
+
+IndalekoRecordDataModel in \codewrap{data_models/i_record.py} & Core record model with UUID and metadata \\
+
+StorageCollectorDataModel in \codewrap{storage/collectors/data_model.py} & Data model for storage collector output \\
+
+\codewrap{ActivityCollectorDataModel} in \codewrap{activity/collectors/data_model.py} & Data model for activity collector output \\
+
+\addlinespace[0.5em]
+\end{longtable}

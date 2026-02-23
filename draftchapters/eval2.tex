@@ -1,0 +1,1020 @@
+\chapter{Evaluation}\label{ch:evaluation}
+
+% Define research question counter and command for auto-numbering
+\newcounter{rq}
+\renewcommand{\therq}{RQ\arabic{rq}}
+\newcommand{\RQ}[1]{\refstepcounter{rq}\noindent\textbf{\therq:} #1\par}
+
+% Epigraph follows
+\begin{epigraph}
+  \textit{%
+      ``The first step is to measure whatever can be easily measured.\\
+ This is OK as far as it goes.\\
+ The second step is to disregard that which can't be easily measured or to give it an arbitrary quantitative value.\\
+ This is artificial and misleading.\\
+ The third step is to presume that what can't be measured easily really isn't important.\\
+ This is blindness. \\
+ The fourth step is to say that what can't be easily measured really doesn't exist.\\
+ This is suicide.
+       ''
+  }
+  \par\vspace{0.5em}
+  \mbox{}\hfill\textsc{Daniel Yankelovich (from ``Corporate Priorities: A continuing study of the new demands on business'' (1972))\protect\footnotemark}
+\end{epigraph}
+\footnotetext{\url{https://lazydevstories.com/post/laws-to-understand-world/}}
+
+
+This chapter evaluates whether memory anchors\index{memory anchors} (see \autoref{def:memory-anchor}) improve information retrieval compared to traditional search methods. We demonstrate through controlled experiments that even simple temporal correlation provides immediate, measurable benefits for finding information in existing personal data collections spanning decades.
+
+Our evaluation addresses a practical challenge: while future systems may collect rich activity metadata over years, users need retrieval solutions that work with their existing data today. We show that memory anchors derived from basic file timestamps and activity patterns deliver significant precision\index{precision} improvements without requiring years of metadata accumulation.
+
+We present four complementary evaluations that systematically address different aspects of the UPI architecture and its implementation:
+\begin{enumerate}
+\item \textbf{Comparative Evaluation}\index{comparative evaluation} (\autoref{sec:eval-comparative}): Demonstrates UPI architectural capabilities by showing how existing systems fail to process memory-based queries that the UPI handles effectively.
+\item \textbf{Implementation Efficacy}\index{implementation efficacy} (\autoref{sec:implementation-efficacy}): Evaluates \system{}'s performance characteristics on real-world data, validating practical deployment viability.
+\item \textbf{Ablation Study}\index{ablation study} (\autoref{sec:eval-ablation}): Uses controlled synthetic data to quantify how removing different memory anchor types degrades retrieval precision\index{precision}.
+\item \textbf{Extensibility Analysis}\index{extensibility analysis} (\autoref{sec:eval-extensibility}): Demonstrates the framework's ability to incorporate new metadata sources efficiently.
+\end{enumerate}
+
+Together, these evaluations validate the UPI architecture's effectiveness across multiple dimensions.
+
+\section{Evaluation Framework}\label{sec:eval-framework}
+
+\subsection[Scope]{Evaluation Scope: UPI Architecture vs. \system{} Implementation}
+
+This evaluation encompasses two complementary aspects. First, we evaluate the \textbf{UPI architecture} through comparative analysis with existing systems, demonstrating that current storage services lack the fundamental architectural capabilities to process memory-aligned queries. This architectural evaluation establishes that the UPI's design principles like unified metadata, memory anchor integration, and memory-aligned retrieval address fundamental limitations in existing systems.
+
+Second, we evaluate \textbf{\system{}}, our prototype implementation of the UPI architecture, measuring its concrete performance characteristics, resource requirements, and extensibility. This dual approach allows us to validate both the theoretical contributions of the UPI architecture and the practical feasibility of implementing these concepts in a working system.
+
+\subsection[Dataset Description]{Dataset Description: The BIG CORPUS}
+
+Our primary evaluation dataset consists of a real-world 30-year personal corpus containing 31 million files and directories spanning decades of digital activity. This ``BIG CORPUS''\index{BIG CORPUS} represents the type of heterogeneous, long-term personal data collections that individuals can accumulate across multiple devices, storage services, and life contexts. The dataset includes:
+
+\begin{itemize}
+    \item Documents, images, emails, and code repositories from 1994 to 2024,
+    \item Files from multiple platforms: Windows, macOS, Linux, iOS, Android,
+    \item Storage spanning local drives, cloud services (Google Drive, OneDrive, Dropbox), and archive media, and
+    \item Natural metadata evolution reflecting changing technology contexts over three decades
+\end{itemize}
+
+This real-world scale and heterogeneity allows us to evaluate how memory-aligned retrieval performs with the messy, incomplete, and inconsistent metadata that characterizes actual personal data collections.
+
+\subsection[Synthetic Metadata Generation]{Metadata Requirements and Synthetic Generation}
+
+\autoref{tab:metadata-requirements} shows the metadata requirements for each of our six exemplar queries (described below), illustrating how memory-aligned retrieval depends on integrating diverse metadata types:
+
+\begin{table}[htbp]
+  \centering
+  \caption[Metadata Requirements]{Metadata Requirements for Exemplar Queries}
+  \label{tab:metadata-requirements}
+  \resizebox{\textwidth}{!}{%
+  \begin{tabular}{lccccc}
+    \toprule
+    \textbf{Query} & \textbf{Storage} & \textbf{Temporal} & \textbf{Spatial} & \textbf{Device} & \textbf{Social} \\
+    \addlinespace[1ex]
+    Q1: Documents with ``report'' & \cmark & \xmark & \xmark & \xmark & \xmark \\
+    \addlinespace[1ex]
+    Q2: Mobile edits while traveling & \cmark & \cmark & \cmark & \cmark & \xmark \\
+    \addlinespace[1ex]
+    Q3: Documents with Dr. Okafor & \cmark & \xmark & \xmark & \xmark & \cmark \\
+    \addlinespace[1ex]
+    Q4: Files from vacation in Bali & \cmark & \cmark & \cmark & \xmark & \xmark \\
+    \addlinespace[1ex]
+    Q5: Photos near home & \cmark & \xmark & \cmark & \xmark & \xmark \\
+    \addlinespace[1ex]
+    Q6: Recently accessed PDFs & \cmark & \cmark & \xmark & \xmark & \xmark \\
+    \bottomrule
+    \end{tabular}
+  }%
+\end{table}
+
+Since comprehensive activity metadata was not historically collected for our 30-year corpus, we employ synthetic metadata\index{synthetic metadata} generation to demonstrate the UPI's capabilities. Our approach generates realistic memory anchors from available file timestamps and system metadata, creating the temporal, spatial, and social contexts that would be captured by modern activity collectors.
+
+The synthetic metadata generation follows principled approaches:
+\begin{description}
+    \descitem{Temporal patterns}{Derived from file creation, modification, and access timestamps using database indices on timestamp fields for efficient range queries,}
+    \descitem{Spatial contexts}{Generated based on realistic location patterns (home, work, travel) by associating files with locations based on temporal patterns and file types, with photos more likely to have travel locations,}
+    \descitem{Device contexts}{Inferred from file paths and system metadata, and by analyzing usage patterns across different devices,}
+    \descitem{Social contexts}{Created by identifying document types likely to be shared (presentations, reports) and generating fictional collaborator associations based on temporal clustering and document topics.}
+\end{description}
+
+This methodology allows us to evaluate memory-aligned retrieval capabilities while acknowledging the historical limitations of available metadata.
+
+\subsection{Evaluation Methodology}
+
+Our evaluation strategy separates architectural validation from implementation assessment:
+
+\textbf{Architecture Evaluation} (\autoref{sec:eval-comparative}, \autoref{sec:eval-ablation}): Validates UPI design principles through comparative analysis and controlled ablation studies. These sections establish that the UPI architecture addresses fundamental limitations in existing systems and quantify the contribution of memory anchor integration.
+
+\textbf{Implementation Assessment} (\autoref{sec:implementation-efficacy}, \autoref{sec:eval-extensibility}): Evaluates \system{}'s practical characteristics, demonstrating that UPI architectural benefits can be realized with acceptable performance and extensibility.
+
+
+\subsection{Research Questions}
+
+To guide this evaluation, we address the following research questions in the order that creates a logical evaluation narrative:
+
+\begin{itemize}
+  \item\RQ{How well does the UPI architecture support the formulation and execution of complex, memory-centric queries (combining storage metadata with memory anchors as detailed in \autoref{sec:upi:memory-anchor}) compared to mainstream personal-search tools (OS-level and cloud search)?}\label{rq:expressiveness} (Addressed in \autoref{sec:eval-comparative}).
+  \item\RQ{What are the indexing/query latencies and resource (CPU, memory, disk) requirements of \system{}'s implementation of the UPI on a real personal dataset at scale, and are they acceptable for a personal deployment?}\label{rq:performance} (Addressed in \autoref{sec:implementation-efficacy}).
+  \item\RQ{What is the contribution of each memory anchor category (as defined in \autoref{sec:upi:memory-anchor:types}) to the overall retrieval effectiveness of the UPI architecture, as measured by ablation studies that systematically remove memory-aligned metadata?}\label{rq:ablation} (Addressed in \autoref{sec:eval-ablation}).
+  \item\RQ{How easily can new metadata sources be plugged into the UPI architecture, and what performance or effectiveness trade-offs arise when doing so?}\label{rq:extensibility} (Addressed in \autoref{sec:eval-extensibility}).
+\end{itemize}
+
+\subsection{Exemplar Queries}
+To evaluate the UPI's memory-aligned retrieval capabilities, I developed six exemplar queries that operationalize episodic memory cues identified by \citeauthor{taylor1968question}, aligning retrieval mechanisms with natural memory formation patterns \cite{taylor1968question,kelly2008remembered}. Following established approaches in personal search evaluation~\cite{kim2012evaluation,elsweiler2007towards}, these queries systematically combine different memory cue types (temporal, spatial, activity, social, device context) to comprehensively test the system's capacity to process memory-based retrieval patterns that existing systems cannot handle~\cite{barreau1995finding,bergman2008improved}.
+
+The evaluation uses six exemplar queries (detailed in \autoref{tab:metadata-requirements}) that systematically test memory-aligned queries\index{memory-aligned queries} capabilities. These include one baseline keyword search (Q1) and five memory-aligned queries (Q2-Q6) that demonstrate the UPI's technical advancement in operationalizing complex memory cues. The queries focus on the system's technical capability to process episodic memory cues rather than measuring result quality, allowing clear evaluation of architectural differences between existing storage services and the UPI's memory-aligned approach.
+
+
+\section[Comparative Evaluation]{Comparative Evaluation: UPI Architecture vs. Existing Systems}\label{sec:eval-comparative}
+
+\textbf{Evaluation Focus}: This section evaluates the \textbf{UPI architecture} by demonstrating fundamental capabilities that existing systems lack. We systematically show that current storage services cannot express or process memory-aligned queries, establishing the architectural contribution of the UPI design.
+
+\textbf{Methodology}: Through structured comparison across six exemplar queries, we demonstrate that existing systems fail architecturally because they lack the infrastructure to integrate multiple memory dimensions, while the UPI architecture enables comprehensive memory-aligned retrieval.
+
+\textbf{What This Measures}: This section evaluates architectural expressiveness and fundamental capabilities, not implementation performance (which is addressed in \autoref{sec:implementation-efficacy}).
+
+\subsection{Memory-Aligned Query Processing: Analysis}\label{sec:eval-expressiveness-comparison}
+
+This section evaluates how existing storage systems process memory-aligned queries compared to the UPI architecture.
+
+\textbf{Evaluation Framework}: We tested six exemplar queries across existing systems (Windows Search, Google Drive, OneDrive, Dropbox, Spotlight) and \system{}. While these mature systems have benefited from decades of optimization, their architectural limitations prevent effective memory pattern processing, which validates our thesis that memory-aligned architecture provides advantages that optimization alone cannot achieve.
+
+\autoref{tab:query_expressibility_comparison} demonstrates the technical capabilities gap between existing systems and the UPI's memory pattern processing:
+
+\begin{ubclandscape}
+\begin{table}[htbp]
+  \centering
+  \caption[Memory Pattern Query Processing Capabilities]{Memory Pattern Query Processing Capabilities Across Systems}
+  \label{tab:query_expressibility_comparison}
+  \resizebox{1.29\textheight}{!}{%
+    \begin{tabular}{m{3cm} >{\centering\arraybackslash}m{1.5cm} m{9cm}}
+      	\toprule
+      	\textbf{Storage Service} & \textbf{Supported} & \textbf{Notes / Limitations} \\
+      \midrule
+      Windows Search & \warnmark & Query: \texttt{Dr. Okafor conference}. Returned 96 files; lacks social context processing and collaboration memory patterns. Basic keyword matching without proximity or relevance filtering. \\
+      Google Drive & \warnmark & Query: \texttt{to:dr.okafor@example.com conference}. Returned 16 files. Partial social memory support through email metadata, but cannot integrate topic context. Demonstrates precision failures without memory-aligned filtering. \\
+      OneDrive & \cmark & Query: \texttt{Dr. Okafor conference}. Correctly returned zero results (Dr. Okafor is fictitious). While the result is accurate, the system lacks capability to process social relationships if they did exist. \\
+      Dropbox & \cmark & Query: \texttt{Dr. Okafor conference}. Correctly returned zero results (Dr. Okafor is fictitious). While the result is accurate, the system lacks social context processing capabilities. \\
+      \bottomrule
+    \end{tabular}%
+  }%
+  \vspace{1em}
+  \parbox{\linewidth}{\small{\textbf{Notes:} \cmark Supported directly. \warnmark Partially supported or requires complex workarounds/interpretation, often with poor precision (see limitations below). \xmark Not supported.}}
+\end{table}
+\end{ubclandscape}
+
+\subsubsection[Key Findings]{Key Findings: Architectural Limitations vs. Memory-Aligned Processing}
+
+Our evaluation reveals fundamental architectural gaps in existing systems when processing memory patterns:
+
+\textbf{Single-Dimension Processing}: Existing systems process individual query components (keywords, dates, file types) but cannot integrate multiple memory dimensions. For example:
+\begin{itemize}
+    \item Q2 (mobile editing while traveling) requires device context + location + temporal filtering, which is impossible with current architectures.
+    \item Q4 (vacation files) demands spatial-temporal correlation that existing systems cannot express.
+    \item Q5 (photos near home) needs embedded GPS processing with radius calculations, which are architecturally unsupported.
+\end{itemize}
+
+\textbf{Missing Episodic Metadata Infrastructure}: Current systems lack:
+\begin{itemize}
+    \item Activity context tracking (which device, what application, user actions),
+    \item Spatial metadata extraction and indexing (despite GPS data presence),
+    \item Social relationship processing (collaboration patterns, shared documents), and
+    \item Integrated temporal-spatial-device correlation capabilities.
+\end{itemize}
+
+\textbf{Performance and Precision Issues}: When systems attempt to approximate memory queries:
+\begin{itemize}
+    \item Windows Search: 5+ minute delays for temporal filtering, massive result sets (100,000+ items),
+    \item Google Drive: Inconsistent temporal processing, cannot handle spatial queries, and
+    \item OneDrive/Dropbox: Limited temporal syntax, no spatial or device context support.
+\end{itemize}
+
+This precision degradation\index{precision degradation} demonstrates the fundamental limitations of existing architectures when processing memory-aligned queries.
+
+\subsubsection[Processing Capabilities]{\system{}'s Memory-Aligned Processing Capabilities}
+
+In contrast to existing systems' limitations, \system{}'s implementation of the UPI architecture successfully processes all six memory pattern queries through:
+
+\textbf{Unified Metadata Integration}: The UPI's comprehensive metadata model captures:
+\begin{itemize}
+    \item Device context (which system, application, user identification),
+    \item Spatial metadata (GPS coordinates, location hierarchies, radius calculations),
+    \item Temporal patterns (creation, modification, access timestamps with timezone handling),
+    \item Social relationships (collaboration patterns, shared document contexts),
+    \item Activity patterns (user interactions, application usage, workflow contexts).
+\end{itemize}
+
+\textbf{Memory Anchor Processing}: Unlike existing systems' keyword-only approach, \system{}:
+\begin{itemize}
+    \item Correlates multiple memory dimensions in single queries,
+    \item Validates memory pattern accuracy (distinguishing real from counterfactual scenarios),
+    \item Processes imprecise memory cues (``around that time'', ``near home'') with confidence scoring, and
+    \item Integrates embedded metadata (GPS in photos, application usage in documents)
+\end{itemize}
+
+\sloppy
+\textbf{Performance Characteristics}: Using BIG CORPUS\index{BIG CORPUS}, the 31-million file and directory evaluation dataset, \system{} demonstrates consistent response time\index{response time} capabilities:
+\fussy
+
+\begin{itemize}
+    \item Q1: 2.084s for 50 results from 33,477 matches (vs. Windows Search: 73,100 results, slow response),
+    \item Q2: 3.326s with comprehensive device+location+temporal processing (vs. existing: query inexpressible),
+    \item Q3: 1.220s for entity-based document retrieval (vs. existing: keyword-only approximations),
+    \item Q5: 0.008s for radius-filtered results from 1.5M potential matches (vs. existing: 133,130 unfiltered results), and
+    \item Q6: 1.524s for recent PDF access tracking (vs. existing: modification-only timestamps).
+\end{itemize}
+
+\subsection{Query 2: Multi-dimensional Memory Pattern}
+\label{sec:eval:expressiveness:q2}
+
+This query tests the integration of device context (mobile device), task context (editing), spatial context (traveling), and temporal context (last month). It represents a classic episodic memory pattern that existing systems cannot architecturally support. \autoref{tab:q2-summary} presents the comparative results across platforms.
+
+\begin{table}[htbp]
+  \centering
+  \caption[Query 2: Multi-dimensional Memory Pattern Processing]{Query 2: Multi-dimensional Memory Pattern Processing}
+  \label{tab:q2-summary}
+  \renewcommand{\arraystretch}{1.2} % Slightly more vertical padding
+  \resizebox{\textwidth}{!}{%
+  \begin{tabular}{
+    m{3cm}
+    >{\centering\arraybackslash}m{1.5cm}
+    m{9cm}}
+    \toprule
+    \textbf{Storage Service} & \textbf{Supported} & \textbf{Notes / Limitations} \\
+    \addlinespace[1ex]
+    Windows Search & \xmark & Query used: \texttt{date:04/01/2025..04/30/2025}. Returned 975,640 files and 161,506 folders (126GB). System lacks device context and spatial memory pattern processing. Result size indicates complete temporal filtering failure. \\
+    \addlinespace[1ex]
+    Google Drive & \xmark & Query used: \texttt{after:2025-04-01 before:2025-04-30}. Returned 6 files. System cannot process device context or spatial memory patterns. Limited to basic temporal filtering. \\
+    \addlinespace[1ex]
+    OneDrive & \xmark & Query used: \texttt{modified:April}. Returned no results. Cannot process device context or spatial memory patterns. Limited to folder scope. \\
+    \addlinespace[1ex]
+    Dropbox & \xmark & Query used: \texttt{modified:April}. Returned 1,000 files. Lacks device and location memory pattern processing capabilities. \\
+    \bottomrule
+  \end{tabular}%
+  }%
+\end{table}
+
+This query demonstrates the fundamental inability of existing systems to process episodic memory patterns. No system could integrate device context, spatial context (travel), and temporal context simultaneously. Systems defaulted to single-dimension temporal filtering, resulting in massive, undifferentiated result sets that establish a baseline precision\index{baseline precision} far below what users expect. Windows Search's 5+ minute response time indicates architectural limitations in processing complex memory-aligned queries.
+
+Conclusion: This exposes the technical gap between how episodic memory integrates multiple contextual dimensions and how existing systems process queries. Metadata exists (e.g., geolocation) but remains architecturally inaccessible for memory-pattern retrieval.
+
+\subsection{Query 3: Social Memory Pattern}
+\label{sec:eval:expressiveness:q3}
+
+Social context forms a critical dimension of episodic memory. This query tests the integration of social memory patterns (collaboration) with task context (conference paper), demonstrating how memory-aligned systems must process multiple contextual dimensions. The results in \autoref{tab:q3-summary} show how existing systems handle social context queries.
+
+\emph{Note: ``Dr. Okafor'' is a fictitious collaborator used to test social memory pattern processing. The evaluation focuses on whether systems can process social context queries structurally, not whether they return actual results. The ``failure'' is not in returning zero results (which is correct for a non-existent person), but in lacking the capability to process social relationships and collaboration patterns as query dimensions.}
+
+\begin{table}[htbp]
+\centering
+\caption[Query 3: Social Context Memory Pattern Processing]{Query 3: Social Context Memory Pattern Processing}
+\label{tab:q3-summary}
+  \resizebox{\textwidth}{!}{%
+  \begin{tabular}{
+    m{3cm}
+    >{\centering\arraybackslash}m{1.5cm}
+    m{9cm}}
+      	\toprule
+      	\textbf{Storage Service} & \textbf{Supported} & \textbf{Notes / Limitations} \\
+    \midrule
+    \addlinespace[1ex]
+    Windows Search & \warnmark & Query: \texttt{Dr. Okafor conference}. Returned 96 files; lacks social context processing and collaboration memory patterns. Basic keyword matching without proximity or relevance filtering. \\
+    \addlinespace[1ex]
+    Google Drive & \warnmark & Query: \texttt{to:dr.okafor@example.com conference}. Returned 16 files. Partial social memory support through email metadata, but cannot integrate topic context. Demonstrates precision failures without memory-aligned filtering. \\
+    \addlinespace[1ex]
+    OneDrive & \cmark & Query: \texttt{Dr. Okafor conference}. Correctly returned zero results (Dr. Okafor is fictitious). While the result is accurate, the system lacks capability to process social relationships if they did exist. \\
+    \addlinespace[1ex]
+    Dropbox & \cmark & Query: \texttt{Dr. Okafor conference}. Correctly returned zero results (Dr. Okafor is fictitious). While the result is accurate, the system lacks social context processing capabilities. \\
+    \bottomrule
+    \end{tabular}%
+  }%
+\end{table}
+
+Windows Search performs disconnected keyword matching without understanding social relationships. Google Drive's partial email metadata support reveals the inadequacy of single-dimension memory processing.
+
+Conclusion: Systems lack the architectural capability to process integrated memory patterns. Without episodic memory implementation, they default to keyword union operations, demonstrating the critical need for memory-aligned filtering mechanisms.
+
+The limitation extends beyond interface design to fundamental architectural inadequacies. Existing storage systems lack the infrastructure to capture and process episodic memory patterns, making memory-aligned retrieval technically impossible.
+
+\subsection{Query 4: Spatial-Temporal Memory Pattern}
+\label{sec:eval:expressiveness:q4}
+
+\emph{Note: This tests a counterfactual scenario - the deployment environment has no Hawaii location data, allowing us to evaluate system behavior with absent memory patterns.}
+
+As shown in \autoref{tab:q4-summary}, this query evaluates spatial-temporal memory integration:
+
+\begin{table}[htbp]
+  \centering
+  \caption[Query 4: Spatial-Temporal Memory Pattern Integration]{Query 4: Spatial-Temporal Memory Pattern Integration}
+  \label{tab:q4-summary}
+  \resizebox{\textwidth}{!}{%
+  \begin{tabular}{
+    m{3cm}
+    >{\centering\arraybackslash}m{1.5cm}
+    m{9cm}}
+      	\toprule
+      	\textbf{Storage Service} & \textbf{Supported} & \textbf{Notes / Limitations} \\
+      \midrule
+    \addlinespace[1ex]
+    Windows Search & \warnmark & Query: \texttt{datecreated:6/1/2024..6/30/2024}. Initially returned no results, then 130 files after 5+ minute delay. Cannot process spatial memory patterns or memory anchor. Extended response time indicates architectural limitations. \\
+    \addlinespace[1ex]
+    Google Drive & \xmark & Query: \texttt{after:2024-06-01 before:2024-07-01}. Returned zero files. Lacks spatial memory processing and memory anchor integration. Cannot process vacation as memory pattern. \\
+    \addlinespace[1ex]
+    OneDrive & \xmark & Query: \texttt{modified:June 2024}. Returned zero items. Cannot integrate spatial or activity memory patterns. \\
+    \addlinespace[1ex]
+    Dropbox & \xmark & Query: \texttt{modified:June 2024}. Returned 24 items from incorrect timeframe. Demonstrates temporal filtering failures alongside absence of spatial memory processing. \\
+    \bottomrule
+  \end{tabular}%
+  }%
+\end{table}
+
+These results demonstrate the absence of memory-aligned validation mechanisms. Windows Search's 5+ minute response time reveals architectural inability to efficiently process complex memory pattern queries, requiring full index traversal for temporal filtering alone.
+
+Conclusion: Existing systems lack the technical infrastructure to validate memory patterns. Without integrated spatial-temporal processing, they cannot distinguish between actual and counterfactual memory patterns. \system's comprehensive location tracking and memory pattern recognition enables validation of temporal-spatial memory accuracy.
+
+Memory patterns often contain temporal uncertainties, yet \system's memory anchor processing enables retrieval despite imprecise memory cues. Existing systems lack the architectural foundation to capture and process these memory patterns.
+
+\subsection{Query 5: Spatial Memory Pattern}
+\label{sec:eval:expressiveness:q5}
+
+This query tests spatial memory pattern processing with radius-based filtering. While photographic devices embed geolocation metadata, existing systems fail to architecturally integrate this data for memory-aligned retrieval. \autoref{tab:q5-summary} demonstrates the complete absence of spatial processing capabilities across platforms.
+
+\begin{table}[htbp]
+  \centering
+  \caption[Query 5: Spatial Memory Pattern with Radius Filtering]{Query 5: Spatial Memory Pattern with Radius Filtering}
+  \label{tab:q5-summary}
+  \resizebox{\textwidth}{!}{%
+  \begin{tabular}{
+    m{3cm}
+    >{\centering\arraybackslash}m{1.5cm}
+    m{9cm}}
+    \toprule
+    \textbf{Storage Service} & \textbf{Supported} & \textbf{Notes / Limitations} \\
+    \midrule
+    \addlinespace[1ex]
+    Windows Search & \xmark & Query: \texttt{kind:pictures}. Returned 133,130 files. Cannot access embedded geolocation metadata or perform radius-based spatial filtering. Demonstrates complete absence of spatial memory processing. \\
+    \addlinespace[1ex]
+    Google Drive & \xmark & Query: \texttt{photos}. Returned 74 items, mostly PDFs. Cannot process embedded spatial metadata; lacks architectural support for location-based memory patterns. \\
+    \addlinespace[1ex]
+    OneDrive & \xmark & Natural language query attempted. Returned two unrelated PDFs. Demonstrates fundamental inability to process spatial memory patterns or radius-based queries. \\
+    \addlinespace[1ex]
+    Dropbox & \xmark & Query: \texttt{photos}. Returned 100+ files with no spatial filtering. Cannot process embedded geolocation metadata; lacks spatial memory processing capabilities. \\
+    \bottomrule
+  \end{tabular}%
+  }%
+\end{table}
+
+Results demonstrate consistent architectural failures in spatial memory processing. Windows Search and OneDrive returned massive undifferentiated sets (100,000+ items) without spatial filtering. Despite Google's knowledge of home location and Dropbox's access to photo geolocation metadata, neither system architecturally integrates spatial data for memory-aligned retrieval. The query remains technically inexpressible across all platforms due to fundamental infrastructure limitations.
+
+Conclusion: This query exposes the fundamental architectural gap in spatial memory processing. Existing systems fail to extract, index, or query spatial metadata despite its presence in files. \system's architecture specifically addresses this gap through comprehensive spatial metadata processing and radius-based query capabilities.
+
+\subsection{Query 6: Temporal Access Pattern}\label{sec:eval:expressiveness:q6}
+
+This query evaluates temporal access pattern processing, a fundamental episodic memory dimension. \autoref{tab:q6-summary} summarizes the results:
+
+\begin{table}[htbp]
+  \centering
+  \caption[Query 6: Temporal Access Memory Pattern]{Query 6: Temporal Access Memory Pattern}
+  \label{tab:q6-summary}
+  \resizebox{\textwidth}{!}{%
+  \begin{tabular}{
+    m{3cm}
+    >{\centering\arraybackslash}m{1.5cm}
+    m{9cm}}
+    \toprule
+    \textbf{Storage Service} & \textbf{Supported} & \textbf{Notes / Limitations} \\
+    \midrule
+    \addlinespace[1ex]
+    Windows Search & \warnmark & Query: \texttt{dateopened:>1/15/2025}. Returned 10,000+ files. Cannot distinguish access patterns from modification timestamps. Lacks architectural support for activity tracking versus file changes. \\
+    \addlinespace[1ex]
+    Google Drive & \xmark & Query: \texttt{opened:last week}. Returned zero results. Cannot process temporal access patterns; only supports modification-based temporal filtering. Activity streams unavailable through search interface. \\
+    \addlinespace[1ex]
+    OneDrive & \xmark & Query: \texttt{opened:recent}. No syntax support for access patterns. System lacks capability to distinguish file access from modification. Demonstrates complete absence of activity-based memory processing. \\
+    \addlinespace[1ex]
+    Dropbox & \xmark & Query: \texttt{accessed:recent}. No support for access-based temporal queries. Can only process modification timestamps, missing crucial memory anchor data for memory-aligned retrieval. \\
+    \bottomrule
+  \end{tabular}%
+  }%
+\end{table}
+
+This query tests the critical distinction between file modification (structural changes) and file access (user interaction patterns). Existing systems conflate these concepts or ignore access patterns entirely, preventing memory-aligned retrieval based on user behavior.
+
+Results demonstrate that even mature systems fail to architect user activity integration. Access patterns represent fundamental episodic memory anchors - what documents users actually engage with rather than what documents exist. The inability to query access history represents a critical gap in memory-aligned information systems.
+
+Conclusion: This query exposes the architectural gap between document storage and user activity tracking. While systems maintain access logs internally, they lack the interface and integration necessary for memory-based retrieval, forcing users to rely on structural metadata rather than experiential patterns.
+
+\subsection[Summary]{Summary of Memory Pattern Processing Evaluation}\label{subsec:eval-summary}
+
+The evaluation of memory pattern queries across existing storage services reveals fundamental architectural limitations:
+\begin{itemize}
+    \item \textbf{Absence of Multi-Dimensional Query Integration:} Existing services cannot combine multiple memory dimensions (temporal + spatial + device context) in a single query, defaulting to single-dimension filtering.
+    \item \textbf{Inconsistent Query Interfaces:} Varying query syntaxes reflect underlying architectural inconsistencies, forcing simplified keyword-based interactions as documented in \autoref{chap:status-quo}.
+    \item \textbf{Missing Episodic Metadata Infrastructure:} Systems lack the capability to capture and index episodic memory patterns (GPS coordinates, application events, collaboration contexts), making memory-aligned queries impossible.
+    \item \textbf{Architectural Performance Constraints:} Response time variations (seconds to 5+ minutes) and result set sizes (0 to 100,000+) demonstrate fundamental processing limitations.
+\end{itemize}
+
+The critical missing component is memory pattern infrastructure that enables episodic memory-aligned retrieval. Having established these fundamental limitations in existing systems, we now demonstrate how \system{}'s implementation of the UPI architecture successfully processes these same queries.
+
+\subsection[Memory-Aligned Query Performance]{\system{} Performance on Memory-Aligned Queries}
+
+Having demonstrated existing systems' architectural limitations, we now evaluate how \system{} handles these queries on our 31-million file dataset, validating that the UPI architecture delivers practical performance for real-world deployment.
+
+The evaluation uses the same 31-million file dataset described in \autoref{sec:eval-framework}, providing a comprehensive test environment spanning three decades of personal digital artifacts across multiple platforms and storage services.
+
+Using synthetic memory anchors generated from available timestamps and system metadata, \system{} demonstrates effective processing of all six exemplar queries that existing systems failed to handle. The results show consistent sub-second to few-second response times while maintaining precision through memory anchor filtering.
+
+\autoref{tab:comparative-summary} presents the comparative results, showing how \system{} successfully processes all queries that existing systems could not handle:
+
+\begin{ubclandscape}
+\begin{table}[!htbp]
+  \centering
+  \caption[Comparative Query Processing]{Comparative Query Processing Results: Existing Systems vs. \system{}}
+  \label{tab:comparative-summary}
+  \resizebox{\textheight}{!}{%
+    \begin{tabular}{
+      p{6cm}
+      >{\centering\arraybackslash}m{2cm}
+      >{\centering\arraybackslash}m{2cm}
+      >{\centering\arraybackslash}m{3cm}
+      >{\centering\arraybackslash}m{6cm}}
+    \toprule
+    \textbf{Query} & \textbf{Existing} & \textbf{\system{}} & \textbf{\system{}} & \textbf{Key} \\
+                   & \textbf{Systems} & \textbf{Time} & \textbf{Results} & \textbf{Difference} \\
+    \midrule
+    Q1 (report documents) & Variable support & 2.084s & 33,477 total, 50 displayed & Standard keyword search \\
+    \addlinespace[1ex]
+    Q2 (mobile travel edits) & \xmark & 1.462s & 26 results & Multi-dimensional memory pattern \\
+    \addlinespace[1ex]
+    Q3 (Dr. Okafor documents) & \xmark & 0.901s & 12 results & Social memory pattern \\
+    \addlinespace[1ex]
+    Q4 (Bali vacation files) & \xmark & 2.331s & 157 results & Spatial-temporal memory \\
+    \addlinespace[1ex]
+    Q5 (home proximity photos) & \xmark & 44.128s & 972,000+ results & Spatial memory processing \\
+    \addlinespace[1ex]
+    Q6 (recent PDF access) & Limited support & 0.664s & 50 displayed & Temporal access pattern \\
+    \bottomrule
+    \end{tabular}%
+  }
+\end{table}
+\end{ubclandscape}
+
+The key insight is that existing systems fail architecturally while \system{} successfully handles all query types with practical performance, demonstrating that the UPI architecture addresses fundamental limitations in current systems and enables new capabilities that optimization alone cannot achieve.
+
+\section[Implementation Efficacy]{Implementation Efficacy: \system{} Performance Characteristics}\label{sec:implementation-efficacy}
+
+Having demonstrated the UPI architecture's expressiveness advantages, we now evaluate how effectively \system{} realizes these architectural benefits in practice. This section addresses \textbf{implementation-specific} questions: resource requirements, scalability characteristics, and practical deployment constraints.
+
+\textbf{Evaluation Focus}: Unlike the comparative analysis (which evaluates UPI architectural capabilities) or the ablation study (which measures architectural principles), this section measures \system{}'s concrete performance characteristics on real-world data.
+
+\subsection{Dataset Scale and Performance Context}
+
+Our evaluation uses the BIG CORPUS dataset described in \autoref{sec:eval-framework} (31.9M files spanning 30 years), representing the upper bound of individual personal data accumulation and providing a demanding test environment for implementation performance.
+
+\subsection{Query Performance Metrics}
+
+\begin{table}[htbp]
+  \centering
+  \caption[BIG CORPUS Query Performance]{\system{} Query Performance on 31M Object Dataset}
+  \label{tab:indaleko-performance}
+  \resizebox{0.95\textwidth}{!}{%
+  \begin{tabular}{
+    >{\centering\arraybackslash}p{0.20\textwidth}
+    >{\centering\arraybackslash}m{0.15\textwidth}
+    >{\centering\arraybackslash}m{0.2\textwidth}
+    >{\centering\arraybackslash}p{0.4\textwidth}}
+  	\toprule
+  	\textbf{Query Type} & \textbf{Response} & \textbf{Results} & \textbf{Memory} \\
+                      & \textbf{Time}     &                  & \textbf{Pattern Complexity}\\
+  \midrule
+  Q1 & 2.084s & 50/33,477 & Single dimension (content) \\
+  Q2 & 1.462s & 26 & Device + location + temporal \\
+  Q3 & 0.901s & 12 & Entity relationships + content \\
+  Q4 & 2.331s & 157 & Location + time correlation \\
+  Q5 & 44.128s & 972,000+ & Geographic radius computation \\
+  Q6 & 0.664s & 50 & Temporal access vs. modification \\
+  \bottomrule
+  \end{tabular}
+  }
+\end{table}
+
+\system{} demonstrates practical performance across all memory-aligned query types, with response times suitable for interactive use:
+
+\begin{description}
+    \descitem{Interactive Response}{Five of six queries complete in under 2.5 seconds,}
+    \descitem{Scalability}{Performance remains practical even with 31M+ files,}
+    \descitem{Complexity Handling}{Multi-dimensional queries show no significant performance penalty, and}
+    \descitem{Outlier Analysis}{Q5's longer response time reflects the computational cost of radius-based geographic filtering on 1.5M spatial objects.}
+\end{description}
+
+
+\subsection{Resource Utilization}
+
+\system{}'s resource footprint remains minimal during typical operation:
+
+\begin{description}
+    \descitem{Idle State}{Negligible resource consumption when not actively querying,}
+    \descitem{Activity Stream Processing}{Under 6,000 file system changes per day, stored with TTL-based cleanup,}
+    \descitem{Storage Requirements}{78.6 GB database for 31.9M files across 35.1 TB capacity (16.2 TB used) = 0.5\% overhead on actual storage, and}
+    \descitem{Memory Usage}{Query execution memory usage scales with result set size, not total dataset size.}
+\end{description}
+
+\textbf{Deployment Viability}: These characteristics confirm \system{}'s suitability for personal deployment on consumer hardware, with resource requirements well within typical desktop/laptop capabilities.
+
+\subsection{Implementation Efficacy Summary}
+
+\system{} successfully realizes the UPI architecture's theoretical benefits with practical performance characteristics:
+
+\begin{description}
+    \descitem{Expressive Power}{Handles all memory-aligned query types that existing systems cannot process,}
+    \descitem{Interactive Performance}{Sub-second to few-second response times suitable for daily use,}
+    \descitem{Realistic Scale}{Operates effectively on 30-year, 31M+ file personal collections, and}
+    \descitem{Resource Efficiency}{Minimal overhead during idle periods, reasonable requirements during active use.}
+\end{description}
+
+These results validate that the UPI architecture can be implemented with practical performance characteristics, bridging the gap between theoretical design and deployable systems.
+
+\section[Ablation Study]{Ablation Study: Quantifying UPI Architecture's Memory Anchor Effectiveness}\label{sec:eval-ablation}
+
+\textbf{Evaluation Focus}: This section evaluates the \textbf{UPI architecture's core principles} by quantifying exactly how much memory anchor integration improves retrieval precision through controlled ablation studies. The analysis focuses on measuring effect size\index{effect size} to determine the practical magnitude of memory anchor contributions.
+
+
+\textbf{Core Research Question}: How much does each memory anchor category (temporal, spatial, social, device context) contribute to retrieval effectiveness when implemented according to UPI architectural principles? By systematically removing these metadata types, we isolate their individual and combined contributions to precision.
+
+\textbf{Transition Context}: Having demonstrated that existing systems cannot architecturally process memory-based queries (\autoref{sec:eval-comparative}) and that \system{} implements these capabilities with practical performance (\autoref{sec:implementation-efficacy}), we now quantify the precision benefits of the UPI's memory anchor architecture.
+
+\subsection[Methodological Choice]{Methodological Choice: SQL Database for Architectural Isolation}
+
+This ablation study deliberately uses an in-memory SQL database (SQLite) rather than \system{}'s full ArangoDB implementation. This methodological choice is critical for isolating what we're actually measuring: the UPI architecture's memory anchor principles versus implementation-specific optimizations.
+
+\textbf{Why SQL}: By using SQL, a widely available database technology, we demonstrate that memory anchor benefits arise from the UPI's architectural metadata patterns themselves, not from sophisticated graph database technology or implementation-specific optimizations. This isolates the architectural contribution of the UPI design from implementation details.
+
+\textbf{What This Measures}: This study evaluates whether the UPI's theoretical principles (memory anchor integration, unified metadata processing) improve retrieval precision\index{precision}. It does NOT evaluate \system{}'s performance characteristics, which are addressed separately in \autoref{sec:implementation-efficacy}. The ablation demonstrates that even with basic SQL technology, the UPI's memory-aligned metadata approach provides measurable precision improvements, which validates the architecture's core principles independent of implementation choices.
+
+\subsection{Experimental Design}
+
+Our ablation study creates controlled scenarios where we know exactly which documents should be retrieved:
+\begin{description}
+\descitem{Ground truth}{For each query, exactly 5 documents match all criteria,}
+\descitem{Systematic filter testing}{Each test configuration systematically evaluates discrimination against different filter combinations ($2^4 = 16$ combinations in Configuration 1, $2^6 = 64$ combinations in Configuration 2), and}
+\descitem{Conservative baseline}{This systematic approach tests against well-defined filter failure patterns, providing more controlled evaluation than random noise generation.}
+\end{description}
+
+We then systematically remove different types of memory metadata and measure how precision degrades. This quantifies the contribution of each metadata type to effective retrieval.
+
+\subsection{Experimental Methodology}
+
+Each ablation test follows a rigorous protocol:
+\begin{description}
+\descitem{Database Reset}{ Create a fresh in-memory SQLite database instance (`:memory:`). This ensures complete isolation between tests, as no data persists between runs.}
+\descitem{Data Generation}{ Insert exactly 5 documents matching all query criteria (ground truth) and 16 documents representing systematic filter combinations (one document per possible combination of 4 filters: $2^4 = 16$).}
+\descitem{Query Execution}{ Run queries with different combinations of memory filters removed.}
+\descitem{Measurement}{ Calculate precision as correct results / total results returned.}
+\descitem{Two-Part Analysis:}
+   \begin{description}
+    \descitem{Individual queries}{ Test each query in isolation to measure specific memory pattern impacts, and}
+    \descitem{Combined dataset}{ Merge all queries' data to test system behavior at scale and identify interaction effects.}
+   \end{description}
+\end{description}
+
+This two-part approach reveals both individual memory pattern contributions and their collective behavior in realistic scenarios where multiple query patterns coexist.
+
+\subsection{Experimental Protocol}\label{sec:protocol-ablation}
+
+\system implements the three categories of memory-aligned metadata defined in the UPI architecture (\autoref{sec:upi:metadata-integration}): storage metadata (basic file attributes), semantic metadata (content-derived information), and memory anchor metadata (episodic memory patterns). The UPI architecture integrates all three metadata categories to implement comprehensive memory patterns.
+
+\textbf{Terminology Clarification}: In this evaluation, ``memory pattern types'' refer to categories of memory anchors (e.g., COLLABORATION, LOCATION, MUSIC), while ``memory patterns'' refer to specific instances of these types (e.g., ``edited with Dr. Chen'', ``near home'', ``listening to jazz''). To quantify individual contributions, we developed a synthetic dataset generator with controlled ground truth, enabling systematic removal of memory pattern types to measure their impact on retrieval precision.
+
+The ablation framework uses structured data models to represent storage entities and activity patterns. The framework defines three core data classes:
+
+\begin{description}
+  \descitem{Object}{Represents files with metadata including creation time, size, MIME type, and semantic tags,}
+  \descitem{Activity}{Captures temporal activity patterns with six types (COLLABORATION, LOCATION, MUSIC, SOCIAL, STORAGE, TASK), and}
+  \descitem{Query}{Represents structured queries with base components and filters for systematic pattern removal.}
+\end{description}
+
+This simplified structure allows focus on memory pattern contributions while avoiding complexity of full historical context reconstruction. Complete dataclass definitions are provided in \autoref{app:ablation-data-models}.
+
+Spatial memory patterns inherently connect to temporal context through bidirectional mapping (location$\leftrightarrow$time), reflecting natural episodic memory structure. The ablation study focuses on spatial-to-temporal mapping to demonstrate memory pattern effectiveness while maintaining experimental clarity.
+
+Each generated query incorporates memory pattern filters corresponding to episodic memory dimensions, enabling systematic removal of memory patterns to measure their individual and combined contributions to retrieval precision.
+
+The ablation framework parameters:
+
+\begin{itemize}
+  \item $T$ ground truth documents matching all memory patterns,
+  \item $N$ documents per pattern representing systematic filter combinations: each violating specific memory constraints for controlled precision measurement.
+\end{itemize}
+
+Memory pattern categories in the ablation:
+
+\begin{enumerate}
+  \item Basic storage patterns (file type, extension),
+  \item Semantic memory patterns (content classification),
+  \item Episodic memory patterns (temporal, spatial, memory anchor).
+\end{enumerate}
+
+\subsection{Hypothesis}
+
+\begin{quote}
+
+\emph{Null Hypothesis:} Removing episodic memory pattern filters has no significant effect on retrieval precision.
+\end{quote}
+
+This null hypothesis framework ensures statistical rigor through power analysis ($\alpha=0.05$, power=80\%) with controlled ground truth measurement.
+
+\subsection{Query Generation}
+
+Query generation combines multiple memory pattern types through LLM-assisted templates that incorporate temporal, activity, and semantic dimensions. For example, templates like ``{temporal context} + {activity} + {file type}'' yield naturalistic queries such as ``last Tuesday + editing + spreadsheet.'' The LLM generates variations maintaining structural properties while varying specific details, creating complex memory-aligned queries for comprehensive evaluation. The Jaro-Winkler distance metric ensures query diversity by filtering similar patterns.
+
+A representative example of a generated query is: \textit{``I was listening to that new Fela Kuti album while researching African elephant migration patterns for our conservation project with Dr. Nzinga Mbande - I think I saved some MP3s and a spreadsheet in our shared Serengeti folder sometime during the rainy season.''} This rich query exemplifies multiple memory dimensions: file types, individuals, temporal context, and semantic metadata.
+
+Natural language queries are converted to database operations through progressive filtering: base queries (all documents), semantic filters (MIME types), and activity filters (temporal patterns). The ablation targets episodic patterns to quantify their contribution to retrieval precision. Complete LLM prompt templates and AQL query examples are provided in \autoref{app:llm-query-generation}.
+
+\subsection{Dataset Generation}
+
+The synthetic dataset framework combines ground truth documents (matching all memory patterns) with documents representing systematic filter combinations (each violating specific memory patterns). This controlled environment enables precise measurement of memory pattern contributions to retrieval effectiveness by testing discrimination against all possible filter failure patterns.
+
+The ablation protocol executes $Q$ queries (statistically determined for 5\% precision detection at 80\% power):
+
+\begin{enumerate}
+  \item\label{ablation:design:generate} Generate memory-pattern query combining template structure with episodic memory dimensions.
+  \item Create synthetic dataset: $T$ ground truth documents (all patterns match) and $N$ documents representing systematic filter combinations (specific pattern violations).
+  \item Reset the database to ensure no prior queries affect results.
+  \item \label{ablation:single:dataset:step} Insert the synthetic dataset into the database.
+  \item\label{ablation:design:baseline} Execute full memory-pattern query (storage + semantic + episodic) to establish baseline precision $P_0=1.00$ and recall $R_0=1.00$.
+  \item We iterate steps \ref{ablation:design:generate} to \ref{ablation:design:baseline} for $Q$ queries, ensuring each query is independent.
+  \item We reset the database.
+  \item We then load \emph{all} of the data for all of the constructed queries into the database; this is unlike \ref{ablation:single:dataset:step} where we only loaded the data for a single query.
+  \item For each query, we run the full-filter query to compute the aggregate precision $P_{q_i}$~\footnote{while generally it will be 1.0, we admit the possibility that there may be some overlap in the queries that leads to a lower precision.} and confirm that recall $R_{q_i}=1.00$.
+  \item For each query:
+    \begin{itemize}
+      \item Execute the query against the same synthetic dataset,
+      \item Compute precision, recall, and F1, and
+      \item Log results to JSONL for downstream analysis.
+    \end{itemize}
+\end{enumerate}
+
+\subsection{Determining Required Query Count (Sample Size)}
+
+We calculate the number of queries needed per ablation scenario using a statistical power analysis. Given a significance level $\alpha$, desired statistical power $1 - \beta$, and a target effect size $d$, the required sample size per scenario is approximated by:
+
+\[
+    n = 2 \left( \frac{Z_{\alpha/2} + Z_{\beta}}{d} \right)^2
+\]
+
+where:
+
+\begin{itemize}
+  \item $n$ = required number of queries per ablation scenario,
+  \item $Z_{\alpha/2}$ = critical Z-value for the significance level (e.g., $Z_{0.025} \approx 1.96$ for $\alpha = 0.05$),
+  \item $Z_{\beta}$ = Z-value corresponding to the desired power (e.g., $Z_{0.2} \approx 0.84$ for power $0.80$),
+  \item $d$ = target effect size (minimum detectable difference).
+\end{itemize}
+
+For example, with $\alpha = 0.05$, power = $0.80$, and target effect size $d = 0.1$, we have:
+
+\[
+    n = 2 \left( \frac{1.96 + 0.84}{0.1} \right)^2 \approx 1,568
+\]
+
+Thus, each ablation scenario requires approximately 1,568 queries to reliably detect an effect size of 0.1 at standard statistical significance and power levels.
+Statistical analysis assumes normal precision distribution. Mean precision degradation across queries quantifies memory pattern contribution to retrieval effectiveness.
+
+\subsection{Ablation Configuration}\label{sec:ablation-config}
+
+The ablation framework efficiently evaluates memory pattern contributions to retrieval precision across multiple experimental configurations.
+
+We conducted ablation studies using two complementary configurations:
+
+\textbf{Configuration 1} (Control/Test Group Design): This configuration tests filter independence by separating six memory anchor types into two groups:
+
+\textbf{Control Group}: Uses a fixed minimal filter set [``collaboration'', ``location''] providing a stable baseline. These control filters remain active across all experiments to ensure that systematic filter removal in the test group produces measurable effects due to the removed filters rather than experimental variance.
+
+\textbf{Test Group}: Uses the full filter set [``music'', ``social'', ``storage'', ``task''] and employs systematic testing of all $2^4 = 16$ combinations of removing filters from [music, social, storage, task]. This includes: no filters removed (baseline), each single filter removed (4 conditions), all pairs removed (6 conditions), all triples removed (4 conditions), and all four removed (1 condition).
+
+\textbf{Filter Removal Order}: There is no sequential removal order - this is a complete combinatorial exploration testing all possible combinations of filter removal simultaneously. The experiment evaluates the full power set of filters to understand both individual filter contributions and interaction effects between different filter combinations.
+
+\textbf{Experimental Protocol}: For each of 60 query topics, we run the experiment with three random seeds (42, 43, 44) for statistical replication, conducting 38 repetitions per condition. For each test condition:
+\begin{itemize}
+    \item $T = 5$ ground truth documents that match all remaining filter criteria,
+    \item $N = 16$ documents representing systematic filter combinations (one per possible combination: $2^4 = 16$), and
+    \item Total: 21 documents per query, providing baseline precision of 23.8\%.
+\end{itemize}
+This design isolates the contribution of each memory anchor type by comparing test group performance (with filters systematically removed) against the stable control group baseline. Statistical parameters: $\alpha=0.05$, power=0.80, effect size $d=0.1$.
+
+\textbf{Configuration 2} (No Controls): All six memory pattern types (COLLABORATION, LOCATION, MUSIC, SOCIAL, STORAGE, TASK) evaluated simultaneously without controls to examine pattern interactions. Dataset parameters:
+\begin{itemize}
+    \item $T = 5$ ground truth documents per query,
+    \item $N = 64$ documents representing systematic filter combinations (one per possible combination: $2^6 = 64$), and
+    \item Total: 69 documents per query, providing baseline precision of 7.2\%.
+\end{itemize}
+Enhanced statistical rigor: $\alpha=0.01$, power=0.99, effect size $d=0.01$.
+
+\textbf{Key Difference}: Configuration 1 tests each filter type in isolation with dedicated control groups, while Configuration 2 evaluates all filters simultaneously to capture interaction effects. The increased filter combination complexity in Configuration 2 (64 vs 16 systematic combinations) creates a more challenging retrieval environment, testing robustness of memory patterns against diverse filter failure patterns.
+
+Complete configuration details including exemplar queries and statistical parameters are provided in \autoref{app:ablation-results}.
+
+\subsection{Results and Discussion}
+\label{sec:ablation-results}
+
+The ablation systematically evaluates episodic memory pattern contributions to retrieval precision. Memory pattern filters are removed individually and in combination to quantify their impact.
+
+\textbf{Results Summary}: \autoref{tab:ablation_summary_config1} and \autoref{tab:six_way_ablation_summary} present our ablation results for Configurations 1 and 2 respectively (see \autoref{sec:ablation-config} for detailed configurations).
+
+\begin{table}[htbp]
+\centering
+\caption[Baseline Precision Values]{Baseline Precision Values for Ablation Configurations}
+\label{tab:ablation-baseline}
+\resizebox{0.95\textwidth}{!}{%
+  \begin{tabular}{p{0.3\textwidth}p{0.15\textwidth}p{0.15\textwidth}p{0.15\textwidth}p{0.15\textwidth}}
+  \toprule
+  \textbf{Configuration} & \textbf{Ground Truth} & \textbf{Total Docs} & \textbf{Baseline Precision} & \textbf{Baseline Recall} \\
+  \midrule
+  Configuration 1 & 10 & 100 & 1.00 & 1.00 \\
+  Configuration 2 & 10 & 550 & 1.00 & 1.00 \\
+  \bottomrule
+  \end{tabular}
+}%
+\vspace{1mm}
+\parbox{0.95\textwidth}{\footnotesize\textbf{Note}: Baseline values represent query performance with all memory anchor filters active. Despite different dataset sizes, both configurations achieve perfect precision by leveraging all available memory patterns to filter against systematic filter combinations.}
+\end{table}
+
+\textbf{Reading the Tables}: Each row shows what happens when specific memory anchor filters are removed from queries:
+\begin{description}
+    \descitem{Filters Removed}{Which UPI memory anchor types were ablated,}
+    \descitem{Effect Size}{Precision degradation (negative values = worse precision),}
+    \descitem{Confidence Interval}{Statistical uncertainty range, and}
+    \descitem{Significant}{Whether the degradation is statistically meaningful.}
+\end{description}
+
+\textbf{Key Pattern}: All single-filter removals show significant negative effects, confirming each memory anchor type contributes meaningfully to retrieval precision. Multiple filter removal shows compounding degradation, validating the UPI's integrated design.
+
+\textbf{Understanding Effect Size}: Effect size quantifies the practical magnitude of precision change when memory metadata is removed, measuring the UPI architecture's contribution to retrieval effectiveness. All effect sizes are calculated relative to the baseline configuration where all filters are present.
+
+\textbf{Interpretation}: An effect size of -0.40 means precision dropped by 40 percentage points relative to baseline (e.g., from finding 10/10 correct documents with all filters to finding only 6/10 with that filter removed). This represents the architectural contribution of that specific memory anchor type to overall retrieval precision.
+
+\textbf{Baseline Reference}: All precision changes in the tables are measured against the baseline configuration that includes all memory anchor filters. For Configuration 1, baseline precision = 1.00 (finds all 10 ground truth documents among 100 total). For Configuration 2, baseline precision = 1.00 for individual queries despite the larger set of systematic filter combinations.
+
+\textbf{Clinical Significance}: Effect sizes of -0.33 to -0.45 for single filter removal indicate that each memory anchor type contributes substantially to retrieval precision. These are large practical effects, confirming that memory anchors are not marginal improvements but fundamental architectural components.
+
+\textbf{Cumulative Impact}: When multiple memory anchor types are removed simultaneously, effect sizes compound (reaching -0.85+), demonstrating that the UPI's integrated approach provides synergistic benefits beyond individual components.\textbf{Configuration 1 Results}: All single-filter ablations show significant precision degradation (effect sizes: -0.33 to -0.44), with 100\% statistical significance at $p<0.05$. Multi-filter ablations compound these effects, reaching -0.83 when four filters are removed.
+
+\textbf{Configuration 2 Results}: Single-filter ablations show more variable effects (some zero, others -0.167), with only 3 of 6 filters showing significance. However, multi-filter ablations consistently degrade precision, reaching -0.58 for complete ablation.
+
+\textbf{Interpretation}: Configuration 1's consistent effects reflect controlled filter-query alignment (queries specifically designed to test particular filter types), while Configuration 2's variability demonstrates the importance of contextual relevance in memory anchor application.
+
+Results reject the null hypothesis: removing episodic memory pattern filters significantly degrades retrieval precision. The data demonstrates critical importance of memory-aligned metadata for effective information retrieval.
+
+With statistical confirmation of memory pattern importance, we examine interaction effects between multiple memory dimensions.
+
+
+% Combined Ablation Study Results
+\begin{figure}[!htbp]
+  \caption[Configuration 1 Ablation Results]{Ablation study results comparing Configuration 1 (T=5, N=16) and Configuration 2 (T=5, N=64). Configuration 1 (blue) demonstrates steep precision degradation as filters are removed, validating the methodology. Configuration 2 (orange) shows more robust precision retention despite higher filter combination complexity (4x more systematic filter combinations), but still exhibits significant degradation with multiple filter removal. Error bars represent standard deviation across experimental runs.}
+  \label{fig:ablation-combined}
+  \centering
+  \includegraphics[width=0.95\textwidth]{figures/ablation_study_combined.pdf}
+\end{figure}
+
+% Configuration 1 - Heatmap (Most Useful)
+%%\begin{figure}[!htbp]
+%%  \centering
+%%  \includegraphics[width=0.7\textwidth]{figures/config1_experimental_results/analysis_plots_heatmap.png}
+%%  \caption[Configuration 1 Heatmap]{Memory pattern filter interaction heatmap for Configuration 1. Darker regions indicate stronger synergistic effects when filters are removed together. The strongest interactions appear between Music-Location and Social-Collaboration filters, suggesting these memory patterns work together to enhance retrieval. Lighter regions (e.g., Music-Social) indicate more independent contributions to precision.}
+%%  \label{fig:config1:heatmap}
+%% \end{figure}
+
+% Configuration 1 - Violin Plot (Interesting)
+\begin{figure}[!htbp]
+  \caption[Configuration 1 Violin Plot]{Violin plot showing precision loss distribution in Configuration 1 grouped by number of filters removed. The widening distributions as more filters are ablated reveal increasing variability in precision degradation. Single filter removal shows consistent moderate impact (-0.35 to -0.45), while removing 4+ filters produces both more severe and more variable precision loss, indicating complex interaction effects.}
+  \label{fig:config1:violin}
+  \centering
+  \includegraphics[width=0.95\textwidth]{figures/tony_run_1517/analysis_plots_violin.png}
+\end{figure}
+
+The ablation results reveal several key insights, as shown in \autoref{fig:ablation-combined}. Configuration 1 demonstrates steep precision degradation as filters are removed, with precision dropping from 1.0 to approximately 0.17 when four filters are ablated. Configuration 2 shows more gradual degradation but still substantial precision loss, dropping to 0.42 when all six filters are removed. Individual configuration plots and additional visualizations are provided in \autoref{app:ablation-supplemental}. The interaction heatmap (see \url{https://github.com/fsgeek/indaleko/blob/main/figures/analysis_plots_heatmap_config_1.png}) reveals that certain filter pairs (Music-Location and Social-Collaboration) exhibit strong synergistic effects, while others contribute more independently. \autoref{fig:config1:violin} illustrates how precision loss becomes both more severe and more variable as additional filters are removed, with single filter ablation showing consistent impacts around -0.39 (range: -0.33 to -0.45).
+
+This data and the plots are consistent with what we saw in \autoref{sec:eval-expressiveness-comparison}: without effective ways to filter the storage data, the results returned to the user are not the ``needles'' they are looking for in the haystack, it is mostly hay, obscuring the goal of the search.
+
+Configuration 2 eliminates controls to examine filter interaction effects. Increased filter diversity means individual filters may not match query context, requiring intelligent contextual selection.
+
+% Configuration 2 - Violin Plot (Highly Effective)
+\begin{figure}[!htbp]
+  \caption[Configuration 2 Violin Plot]{Violin plot for Configuration 2 showing precision loss distribution without control groups. The dramatic contrast between single filter removal (median near 0, minimal impact) and multi-filter ablation reveals the critical importance of filter relevance. This configuration's increased filter diversity means individual filters may not match query context, but combining multiple filters produces significant degradation (-0.35 to -0.60), confirming that contextually appropriate filter selection is essential.}
+  \label{fig:config2:violin}
+  \centering
+  \includegraphics[width=0.95\textwidth]{figures/tony_big_results_3/analysis_plots_violin.png}
+\end{figure}
+
+% Configuration 2 - Cumulative Plot (Most Useful)
+\begin{figure}[!htbp]
+  \caption[Configuration 2 Cumulative Plot]{Cumulative precision degradation in Configuration 2 showing the effect of progressive filter removal without control groups. Unlike Configuration 1's linear decline, this shows a more gradual initial impact that accelerates when 3+ filters are removed. The S-curve pattern suggests that filter relevance varies: initial removals may eliminate less relevant filters, while later removals impact core memory patterns essential for retrieval.}
+  \label{fig:config2:cumulative}
+  \centering
+  \includegraphics[width=0.95\textwidth]{figures/tony_big_results_3/analysis_plots_cumulative.png}
+\end{figure}
+
+% Configuration 2 - Heatmap (Most Useful)
+%%\begin{figure}[!htbp]
+%%  \caption[Configuration 2 Heatmap]{Memory pattern interaction heatmap for Configuration 2. The predominance of lighter regions compared to Configuration 1 indicates that increased filter diversity reduces individual filter impact. However, the darker diagonal and specific filter combinations reveal that when all six memory dimensions work together, they create powerful synergistic effects essential for precision maintenance.}
+%%  \label{fig:config2:heatmap}
+%%  \centering
+%%  \resizebox{!}{0.9\textheight}{%
+%%    \includegraphics{figures/config2_experimental_results/analysis_plots_heatmap.png}%
+%%  }
+%% \end{figure}
+
+Configuration 2 results highlight the importance of contextually appropriate filter selection. Individual filter removal shows minimal impact (see the interaction heatmap at \url{https://github.com/fsgeek/indaleko/blob/main/figures/analysis_plots_heatmap_config_2.png}) reveals that certain filter pairs (Music-Location and Social-Collaboration) exhibit strong synergistic effects, while others contribute more independently, but multi-filter ablation produces substantial degradation (-0.35 to -0.60), revealing that filter diversity requires intelligent selection. The stepped degradation pattern suggests initial removals eliminate less relevant filters while later removals impact essential memory patterns.
+
+Key insight: pattern-query alignment is crucial. Spatial patterns provide minimal benefit for temporal queries, but comprehensive pattern application maximizes effectiveness when contextually appropriate. Real-world memory distributions likely exhibit non-uniform clustering around significant events, suggesting our model provides conservative estimates of memory pattern contributions.
+
+%% NOTE: Additional ablation visualizations (ranked and effects plots) are provided in
+%% \autoref{app:ablation-supplemental} for readers seeking more detailed analysis.
+%% Boxplots were omitted as violin plots provide superior visualization of the same data.
+
+Alternative experimental design: constructing adversarial filter combinations through systematic memory pattern violation. For each ground truth document, generate $2^n-1$ variants violating specific memory patterns. Example: temporal anchors post-1980 in truth documents, pre-1970 in variants. This design would expose $2^6-1=63$ filter combination variants per truth document when ablating all six memory dimensions, yielding precision $\approx0.016$. Single pattern ablation would produce 50\% precision degradation, representing worst-case memory pattern importance.
+
+Actual memory pattern effectiveness likely falls between our systematic filter combination model and adversarial design (50-98.4\% precision loss). This range aligns with observed behavior in existing systems: without memory-aligned filtering, retrieval systems produce excessive noise, confirming the critical role of episodic memory patterns in effective information retrieval.
+
+\textbf{Why Two Configurations}: We employed two experimental configurations to comprehensively evaluate memory anchor effectiveness. Configuration 1 (T=5 ground truth, N=16 systematic filter combinations) uses a control group design to validate our methodology by ensuring precision changes result from filter removal rather than experimental variance, and demonstrate consistent effect sizes across filter types. Configuration 2 (T=5 ground truth, N=64 systematic filter combinations) explores filter interactions and realistic retrieval scenarios with higher filter complexity. Together, these configurations confirm that memory anchors provide robust precision improvements across different experimental conditions.
+
+\textbf{Filter Selection Methodology}: Configuration 1 employed 2 control filters (always applied) and systematically ablated combinations of the 4 test filters, allowing us to isolate the contribution of specific memory anchor types. Configuration 2 used random sampling from all 6 filters without controls, providing insight into how filters interact in more realistic retrieval scenarios where all memory dimensions are potentially relevant.
+
+\begin{table}[!tbph]
+  \caption[Configuration 1 Ablation Study Summary]{Ablation Study Summary (Configuration 1, see \autoref{sec:ablation-config})}
+  \label{tab:ablation_summary_config1}
+  \centering
+  \resizebox{0.9\textwidth}{!}{%
+    \begin{tabular}{lp{0.2\textwidth}ccc}
+      \toprule
+      \textbf{Number} & \textbf{Filters} & \textbf{Effect} & \textbf{Confidence} & \textbf{Significant} \\
+      \textbf{Filters} & \textbf{Removed} & \textbf{Size} & \textbf{Interval} & \textbf{($p<0.01$)} \\
+      \textbf{Removed} & & & 95\% & \\
+      \midrule
+      1 & Collaboration & -0.444 & [-0.461, -0.428] & Yes \\
+      1 & Location & -0.333 & [-0.353, -0.314] & Yes \\
+      1 & Music & -0.389 & [-0.407, -0.371] & Yes \\
+      1 & Social & -0.389 & [-0.407, -0.371] & Yes \\
+      1 & Storage & -0.333 & [-0.353, -0.314] & Yes \\
+      1 & Task & -0.444 & [-0.461, -0.428] & Yes \\[6pt]
+
+      2 & Collaboration, Location & -0.524 & [-0.538, -0.510] & Yes \\
+      2 & Collaboration, Music & -0.722 & [-0.738, -0.706] & Yes \\
+      2 & Collaboration, Social & -0.762 & [-0.776, -0.748] & Yes \\
+      2 & Location, Music & -0.667 & [-0.686, -0.647] & Yes \\
+      2 & Social, Storage & -0.667 & [-0.686, -0.647] & Yes \\
+      2 & Storage, Task & -0.444 & [-0.461, -0.428] & Yes \\[6pt]
+
+      3 & Collaboration, Location, Music & -0.792 & [-0.804, -0.780] & Yes \\
+      3 & Collaboration, Location, Social & -0.792 & [-0.804, -0.780] & Yes \\
+      3 & Collaboration, Location, Storage & -0.792 & [-0.804, -0.780] & Yes \\
+      3 & Music, Social, Storage & -0.792 & [-0.804, -0.780] & Yes \\[6pt]
+
+      4 & Collaboration, Location, Music, Social & -0.833 & [-0.843, -0.824] & Yes \\
+      4 & Collaboration, Location, Storage, Task & -0.833 & [-0.843, -0.824] & Yes \\
+      4 & Music, Social, Storage, Task & -0.833 & [-0.843, -0.824] & Yes \\
+
+      \bottomrule
+    \end{tabular}%
+  }%
+\end{table}
+
+
+\begin{table}[!tbph]
+  \caption[Configuration 2 Ablation Study Summary]{Ablation Study Summary (Configuration 2, see \autoref{sec:ablation-config})}
+  \label{tab:six_way_ablation_summary}
+  \centering
+  \resizebox{0.95\textwidth}{!}{%
+    \begin{tabular}{p{0.2\textwidth}p{0.2\textwidth}ccc}
+      \toprule
+      \textbf{Num.}    & \textbf{Filters} & \textbf{Effect} & \textbf{Confidence} & \textbf{Significant} \\
+      \textbf{Filters} & \textbf{Removed} & \textbf{Size}   & \textbf{Interval}   & \textbf{($p<0.01$)} \\
+      \textbf{Removed} &                  &                 & \textbf{(95\%)}     &  \\
+      \midrule
+      1 & Collaboration & 0.000 & [0.000, 0.000] & No \\
+      1 & Location & -0.167 & [-0.167, -0.167] & Yes \\
+      1 & Music & -0.167 & [-0.167, -0.167] & Yes \\
+      1 & Social & 0.000 & [0.000, 0.000] & No \\
+      1 & Storage & 0.000 & [0.000, 0.000] & No \\
+      1 & Task & 0.000 & [0.000, 0.000] & No \\[6pt]
+
+      2 & Collaboration, Location & -0.167 & [-0.167, -0.167] & Yes \\
+      2 & Location, Music & -0.286 & [-0.286, -0.286] & Yes \\
+      2 & Music, Social & -0.286 & [-0.286, -0.286] & Yes \\[6pt]
+
+      3 & Collaboration, Location, Music & -0.286 & [-0.286, -0.286] & Yes \\
+      3 & Location, Music, Social & -0.375 & [-0.375, -0.375] & Yes \\
+      3 & Music, Social, Storage & -0.375 & [-0.375, -0.375] & Yes \\[6pt]
+
+      4 & Collaboration, Location, Music, Social & -0.375 & [-0.375, -0.375] & Yes \\
+      4 & Location, Music, Social, Storage & -0.444 & [-0.444, -0.444] & Yes \\[6pt]
+
+      5 & Collaboration, Music, Social, Storage, Task & -0.500 & [-0.500, -0.500] & Yes \\
+      5 & Location, Music, Social, Storage, Task & -0.500 & [-0.500, -0.500] & Yes \\[6pt]
+
+      6 & Collaboration, Location, Music, Social, Storage, Task & -0.583 & [-0.583, -0.583] & Yes \\
+
+      \bottomrule
+    \end{tabular}%
+  }%
+\end{table}
+
+The ablation study quantitatively confirms that episodic memory patterns are essential for effective retrieval. Progressive removal of memory pattern types produces cumulative precision degradation, validating the UPI's memory-aligned architecture. Despite synthetic labeling, results demonstrate the fundamental importance of integrated memory pattern processing. The UPI's comprehensive memory metadata framework emerges as architecturally critical for memory-aligned information retrieval.
+
+\section{Extensibility}
+\label{sec:eval-extensibility}
+
+The UPI relies upon collecting a diverse set of metadata from multiple sources. Thus, to increase the effectiveness of the UPI and \system, we need to ensure that adding new sources of metadata to the system is straightforward and easy to do.
+
+To demonstrate the UPI framework's extensibility, we conducted a progression of metadata provider integrations that reveal the framework's maturation and ease of extension. Our experience follows a natural progression: I first implemented the Windows GPS provider in approximately 10 hours, establishing the base framework and design patterns. Having documented this structure, an undergraduate research assistant was then able to implement a Spotify listening history provider in just 2.5 hours. Finally, having observed these implementations and learned the patterns, we were able to ``teach'' an AI coding assistant to implement a YouTube provider in merely 10 minutes. This dramatic reduction in development time, from 10 hours to 10 minutes, demonstrates both the framework's extensibility and the power of well-documented patterns. Table~\ref{tab:extensibility} summarizes these extension metrics.
+
+\begin{table}[htbp]
+  \caption[Extension Effort Metrics]{Extension Effort Metrics for New Metadata Providers (in chronological order)\protect\footnotemark}
+  \label{tab:extensibility}
+  \centering
+    \resizebox{0.97\textwidth}{!}{%
+  \begin{tabular}{llll}
+  	\toprule
+  	\textbf{Provider} & \textbf{Developer} & \textbf{Time to Integrate} & \textbf{Adapter Code (LOC)} \\
+  \midrule
+  Windows GPS & Author & 10 hours & 482 \\
+  Spotify & Undergraduate RA & 2.5 hours & 943 \\
+  YouTube & AI Coder & 10 minutes & 1222 \\
+  \bottomrule
+  \end{tabular}%
+    }
+\end{table}
+\footnotetext{Times are approximate development hours; LOC refers only to framework adapter code, not data source-specific libraries. The progression shows how framework maturity and documentation reduced integration time from 10 hours to 10 minutes.}
+
+The initial Windows GPS provider required 10 hours because it involved establishing the common base class and design patterns that would be reused by all subsequent providers. This foundational work paid immediate dividends: the undergraduate researcher could leverage these patterns and examples to implement the Spotify provider in a fraction of the time. The AI coder's near-instantaneous implementation further validates that the framework's patterns are both clear and reusable.
+This rapid creation of new providers underscores the modularity and reusability of the UPI design, validating the ``basic extensibility'' objective.
+
+One notable exception to this are the storage data activity stream providers.  This is generally due to a rather different challenge: the ``firehose'' issue.  File system change data can arrive at a tremendous rate, with fine-grained event notifications.  We implemented (but did not integrate) an activity stream provider for the Mac, which took several months of effort to throttle down to a granularity that was acceptable.  Cloud services were easier to monitor but require authentication and (typically) a public facing web service interface (a \emph{webhook}) to be able to receive the data.
+
+Windows has a number of different ways to monitor file system activity; for our implementation we used the NTFS USN Journal, which is enabled by default on the Windows system volume. Originally created for the Windows File Replication Service, it provides a curated set of file system changes. During a typical 24 hour period we would see between 5,000 and 6,000 changes, which were captured and stored.  We used an ArangoDB ttl-index to index data for up to four days.  Using AI coding agents, we built and did preliminary analysis of a tiered system: the initial (``hot'') tier captured everything, but only allowed storage for a short time (target was one week) before it was deleted.  A second (``warm'') tier consolidated information from the hot tier using a weighted scoring system that aligned with human memory models: as time passes, the importance of granularity decreases.  A subsequent review of the initial implementation led to a replacement implementation for the hot tier data recorder, which was accomplished by a human coder in less than 2 hours.
+
+The complexity of the storage activity stream providers is inherent in the nature of the data sources; \system does not make the underlying problem less challenging but did not negatively impact its complexity either.
+
+Thus, overall, the UPI's extensibility is a key strength, allowing for rapid integration of new metadata sources and enabling the system to adapt to evolving user needs and data environments, albeit with the caveat that neither the UPI nor \system can guarantee collection from all metadata sources is straightforward, but once collected and normalized it becomes available for addressing future queries. This extensibility is crucial for maintaining the UPI's relevance and effectiveness in personal data retrieval.
+
+\section{Synthesis of Findings}
+
+In this evaluation we have addressed our original research questions (see \autoref{sec:eval-framework}) and demonstrated the effectiveness of the UPI architecture and its implementation in \system{} for addressing the challenges of personal data retrieval.  We have shown that the UPI architecture provides a unified framework for memory-aligned retrieval across diverse platforms, and that \system{}'s implementation validates these principles by resolving complex queries that are not possible with existing storage systems.
+
+\subsection[RQ1: UPI Architecture Expressiveness]{RQ1: UPI Architecture Expressiveness (\autoref{sec:eval-comparative})}
+
+The comparative evaluation demonstrates that the UPI architecture addresses fundamental limitations in existing storage systems. While mature systems like Windows Search, Google Drive, and OneDrive cannot express or process memory-aligned queries, the UPI's architectural principles (unified metadata, memory anchor integration) enable comprehensive memory-based retrieval.
+
+\textbf{Key Finding}: Architectural differences, not optimization levels, determine memory-aligned retrieval capabilities. The UPI's design principles solve problems that existing architectures cannot address even with decades of refinement.
+
+\subsection[RQ2: Implementation Performance Characteristics]{RQ2: Implementation Performance Characteristics (\autoref{sec:implementation-efficacy})}
+
+\system{}'s implementation validates that UPI architectural benefits can be realized with practical performance characteristics. On a 31M file dataset, query response times remain interactive (0.6-2.3s for most queries), resource usage stays minimal during idle periods, and the system scales effectively to realistic personal data volumes.
+
+\textbf{Key Finding}: The UPI architecture can be implemented efficiently, making memory-aligned retrieval practical for personal deployment on consumer hardware.
+
+\subsection[RQ3: Memory Anchor Effectiveness]{RQ3: Memory Anchor Effectiveness (\autoref{sec:eval-ablation})}
+
+The ablation study quantifies that each memory anchor category contributes substantially to retrieval precision (effect sizes: -0.33 to -0.44 for single removals). Multiple anchor removal shows compounding degradation, confirming that the UPI's integrated approach provides synergistic benefits.
+
+\textbf{Key Finding}: Memory anchors provide large practical effects, not marginal improvements. The UPI's architectural integration of multiple memory dimensions creates measurable precision advantages.
+
+\subsection[RQ4: Extensibility Characteristics]{RQ4: Extensibility Characteristics (\autoref{sec:eval-extensibility})}
+
+The framework demonstrates rapid metadata source integration, with development times decreasing from 10 hours (initial Windows GPS provider) to 10 minutes (AI-assisted YouTube provider) as patterns matured.
+
+\textbf{Key Finding}: The UPI's modular design enables efficient metadata source integration, supporting evolving personal data environments.
+
+\subsection{Conclusions}
+
+This evaluation demonstrates two critical insights: \textbf{memory anchors provide immediate, measurable benefits using existing data}, while \textbf{activity streams enable continuous improvement as richer metadata accumulates}.
+
+Our results establish a two-stage value proposition:
+
+\begin{description}
+    \descitem{Immediate Value (Memory Anchors)}{Work with decades of existing personal data, providing precision improvements over traditional search without requiring new metadata collection. The ablation study quantifies these benefits as even simple temporal anchors improve retrieval.}
+
+    \descitem{Future Enhancement (Activity Streams)}{The synthetic metadata evaluation demonstrates how richer activity stream, such as location tags, application context, and social interactions, further improves retrieval. While such metadata requires time to accumulate naturally, the architecture supports its integration as it becomes available.}
+
+    \descitem{Continuous Improvement}{Unlike systems that require complete redesign for new capabilities, the UPI architecture allows incremental enhancement. Memory anchors provide the foundation today; activity streams build upon that foundation tomorrow.}
+\end{description}
+
+This staged approach addresses the cold-start problem plaguing many innovative systems: users receive immediate benefits from memory anchors while the system gathers richer activity streams for future enhancement. The UPI succeeds not by promising a better future, but by delivering better retrieval today while systematically building toward that future.
+
+These empirical results validate the UPI's core claims, distinguishing it from prior work examined in Chapter 7.
+
+\subsection{Limitations}
+This work has several limitations, notably:
+
+\begin{itemize}
+    \item Reliance on a single personal dataset, limiting the generality of that aspect of the evaluation.
+    \item Synthetic data cannot capture all real-world complexity.
+    \item Evaluation is a snapshot, not longitudinal.
+    \item Resource costs of local processing as use of the system increases.
+    \item Difficulty of measuring recall comprehensively on personal data.
+\end{itemize}
+
+These limitations are important to consider when interpreting the results of this evaluation.  The work we have done is a first step in demonstrating the potential of the UPI and \system, but there is much more work to be done to fully realize that potential.
+
+\addkhipuifneeded

@@ -1,0 +1,30 @@
+%% Load appendices
+\chapter*{Appendices}
+\addcontentsline{toc}{chapter}{Appendices}
+\phantomsection
+%\formatappendixtoc
+\pdfbookmark[1]{Appendices}{appendices}  % This creates the correct parent in outline
+
+\section[Generative AI]{Appendix A: Generative AI}
+\label{chap:generative-ai}
+\input{appendices/generative-ai}
+\addkhipuifneeded
+\clearpage
+
+\section[Implementation-to-Code Mapping]{Appendix B: Implementation-to-Code Mapping}
+\label{app:implementation-mapping}
+\input{appendices/implementation_mapping}
+\addkhipuifneeded
+\clearpage
+
+\section[Evaluation -- Supplemental Data]{Appendix C: Evaluation -- Supplemental Data}
+\label{app:eval-supplemental}
+\input{appendices/supplemental-eval}
+\addkhipuifneeded
+\clearpage
+
+\section[Privacy \& Security]{Appendix D: Privacy \& Security}
+\label{app:privacy}
+\input{appendices/privacy}
+\addkhipuifneeded
+\clearpage

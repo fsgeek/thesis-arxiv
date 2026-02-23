@@ -1,0 +1,105 @@
+% Implementation mapping for Overview
+\begin{longtable}{@{}%
+  >{\raggedright\arraybackslash}p{\dimexpr0.5\linewidth-\tabcolsep\relax}%
+  >{\raggedright\arraybackslash}p{\dimexpr0.5\linewidth-\tabcolsep\relax}%
+@{}}
+\caption[Implementation Overview Mapping]{System Overview Implementation Mapping (See \implementationref.)}
+\\
+\toprule
+\textbf{Feature/Component} & \textbf{Implementation Details} \\
+\midrule
+\endfirsthead
+
+\multicolumn{2}{c}%
+{\tablename\ \thetable\ -- \textit{Continued from previous page}} \\
+\toprule
+\textbf{Feature/Component} & \textbf{Implementation Details} \\
+\midrule
+\endhead
+
+\midrule
+\multicolumn{2}{r}{\textit{Continued on next page}} \\
+\endfoot
+
+\midrule
+\multicolumn{2}{r}{\textit{End of Table}} \\
+\endlastfoot
+
+
+\multicolumn{2}{c}
+                {\textbf{Mixed-Schema Graph Database (ArangoDB)}} \\
+\midrule
+
+IndalekoDBConfig in \codewrap{db/db\_config.py} & Database configuration management \\
+
+IndalekoDBCollections in \codewrap{db/db\_collections.py} & Collection definitions and management \\
+
+ArangoDB client initialization in \codewrap{semantic/registration\_service.py} & Service registration and discovery \\
+
+Knowledge base storage in \codewrap{archivist/kb\_integration.py} & Knowledge base integration with ArangoDB \\
+
+\addlinespace[0.5em]
+\multicolumn{2}{c}
+                {\textbf{Natural Language Processing Components}} \\
+\midrule
+
+Prompt templates and query dispatch in \codewrap{semantic/cli\_integration.py} & GPT/LLM integration for natural language queries \\
+
+OpenAI API wrappers in \codewrap{semantic/request\_assistant.py} & Request processing with language models \\
+
+Background query processing in \codewrap{semantic/run\_bg\_processor.py} & Asynchronous query execution \\
+
+\addlinespace[2em]
+\multicolumn{2}{c}
+                {\textbf{Modular Collector Framework}} \\
+\midrule
+
+CollectorBase and BaseActivityCollector in \codewrap{activity/collectors/base.py} & Abstract base classes for collector interface \\
+
+Plugin discovery in \codewrap{activity/collectors/discover.py} & Dynamic collector discovery and loading \\
+
+Storage collectors in \codewrap{activity/collectors/storage/} & Filesystem and storage activity collectors \\
+
+Ambient collectors in \codewrap{activity/collectors/ambient/} & Environmental context collectors \\
+
+Collaboration collectors in \codewrap{activity/collectors/collaboration/} & Communication and collaboration tracking \\
+
+Location collectors in \codewrap{activity/collectors/location/} & Spatial context collectors \\
+
+\addlinespace[0.5em]
+\multicolumn{2}{c}
+                {\textbf{UUID-Based Privacy Model}} \\
+\midrule
+
+UUID mapping logic in \codewrap{semantic/processors/uuid\_generator.py} & UUID generation and assignment \\
+
+Privacy data models in \codewrap{semantic/data\_models/} & Privacy-preserving data structures \\
+
+ActivityContext UUID collections in \codewrap{db/db\_collections.py} & UUID-based collection management \\
+
+\addlinespace[0.5em]
+\multicolumn{2}{c}
+                {\textbf{Real-Time Activity Context Tracking}} \\
+\midrule
+
+Event loop and scheduler in \codewrap{semantic/background\_processor.py} & Background processing infrastructure \\
+
+Resource usage tracking in \codewrap{semantic/performance\_monitor.py} & Performance monitoring \\
+
+Monitoring integration in \codewrap{semantic/run\_bg\_processor\_with\_monitoring.py} & Integrated monitoring and processing \\
+
+\addlinespace[0.5em]
+\multicolumn{2}{c}
+                {\textbf{High-Level Orchestration}} \\
+\midrule
+
+Package entry point in \codewrap{\_\_main\_\_.py} & Main application entry \\
+
+Core data types and defaults in \codewrap{Indaleko.py} & Core system definitions \\
+
+IndalekoBaseCLI framework in \codewrap{utils/cli/base.py} & Command-line interface framework \\
+
+Example CLI prototype in \codewrap{scripts/storage\_indexer.py} & Storage indexing command-line tool \\
+
+\addlinespace[0.5em]
+\end{longtable}

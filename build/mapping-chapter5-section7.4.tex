@@ -1,0 +1,53 @@
+% Implementation mapping for Indexing and Storage
+\begin{longtable}{@{}%
+  >{\raggedright\arraybackslash}p{\dimexpr0.35\linewidth-\tabcolsep\relax}%
+  >{\raggedright\arraybackslash}p{\dimexpr0.6\linewidth-\tabcolsep\relax}%
+@{}}
+\caption[Indexing and Storage]{Indexing and Storage Implementation Mapping (See \implementationref.)}
+\\
+\toprule
+\textbf{Feature/Component} & \textbf{Implementation Details} \\
+\midrule
+\endfirsthead
+
+\multicolumn{2}{c}%
+{\tablename\ \thetable\ -- \textit{Continued from previous page}} \\
+\toprule
+\textbf{Feature/Component} & \textbf{Implementation Details} \\
+\midrule
+\endhead
+
+\midrule
+\multicolumn{2}{r}{\textit{Continued on next page}} \\
+\endfoot
+
+\midrule
+\multicolumn{2}{r}{\textit{End of Table}} \\
+\endlastfoot
+
+
+\multicolumn{2}{c}
+                {\textbf{Database Configuration}} \\
+\midrule
+
+IndalekoDBConfig in \codewrap{db/db_config.py} & ArangoDB integration with flexible deployment \\
+
+IndalekoDBCollections in \codewrap{db/db_collections.py} & Database collection definitions \\
+
+\addlinespace[0.5em]
+\multicolumn{2}{c}
+                {\textbf{Index Management}} \\
+\midrule
+
+IndalekoCollectionIndex in \codewrap{db/collection_index.py} & Comprehensive indexing with ArangoSearch views \\
+
+IndalekoCollectionView in \codewrap{db/collection_view.py} & ArangoSearch view definitions \\
+
+\addlinespace[0.5em]
+\multicolumn{2}{c}
+                {\textbf{Query Optimization}} \\
+\midrule
+
+AQLExecutor in \codewrap{query/search_execution/query_executor/aql_executor.py} & Query execution plan analysis and optimization \\
+BaseQueryExecutor in \codewrap{query/search_execution/query_executor/base.py} & Base class for query executors
+\end{longtable}

@@ -1,0 +1,945 @@
+\listfiles
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Indaleko: The Unified Personal Index
+% PhD Dissertation, University of British Columbia, 2025
+% Author: William Anthony Mason (Tony Mason)
+%
+% arXiv submission: cs.IR (Information Retrieval)
+% Also relevant: cs.HC (Human-Computer Interaction), cs.DB (Databases)
+%
+% Original UBC formatting preserved. Builds with: latexmk -lualatex diss.tex
+%
+%!TEX TS-program = lualatex
+%!TEX encoding = UTF-8 Unicode
+
+%% The ubcdiss class provides several options:
+%%   gpscopy (aka fogscopy)
+%%       set parameters to exactly how GPS specifies
+%%         * single-sided
+%%         * page-numbering starts from title page
+%%         * the lists of figures and tables have each entry prefixed
+%%           with 'Figure' or 'Table'
+%%       This can be tested by `\ifgpscopy ... \else ... \fi'
+%%   10pt, 11pt, 12pt
+%%       set default font size
+%%   oneside, twoside
+%%       whether to format for single-sided or double-sided printing
+%%   balanced
+%%       when double-sided, ensure page content is centred
+%%       rather than slightly offset (the default)
+%%   singlespacing, onehalfspacing, doublespacing
+%%       set default inter-line text spacing; the ubcdiss class
+%%       provides \textspacing to revert to this configured spacing
+%%   draft
+%%       disable more intensive processing, such as including
+%%       graphics, etc.
+%%
+
+%\RequirePackage{pdf17}
+% To force PDF 1.7 version (since some of the inclusion PDFs are 1.7)
+%\pdfminorversion=7
+\directlua{pdf.setminorversion(7)}
+
+\PassOptionsToPackage{unicode}{hyperref}
+\PassOptionsToPackage{hyphens}{url}
+% Pass xcolor options globally to prevent option clashes with packages loading xcolor
+\PassOptionsToPackage{table,xcdraw}{xcolor}
+
+
+% For submission to GPS
+\documentclass[gpscopy,onehalfspacing,11pt]{ubcdiss}
+
+% For your own copies (looks nicer)
+%\documentclass[balanced,twoside,11pt]{ubcdiss}
+
+%\usepackage{gitinfo2}
+\usepackage{datetime2}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%
+%% FONTS:
+%%
+%% The defaults below configures Times Roman for the serif font,
+%% Helvetica for the sans serif font, and Courier for the
+%% typewriter-style font.  Configuring fonts can be time
+%% consuming; we recommend skipping to END FONTS!
+%%
+%% If you're feeling brave, have lots of time, and wish to use one
+%% your platform's native fonts, see the commented out bits below for
+%% XeTeX/XeLaTeX.  This is not for the faint at heart.
+%% (And shouldn't you be writing? :-)
+%%
+%\usepackage[T1,T2,T2A]{fontenc}
+%\usepackage{}
+%\usepackage[lutf8]{luainputenc}
+%\usepackage[utf8]{inputenc}
+%\usepackage[OT2,T1]{fontenc}
+%\usepackage[english,russian]{babel}
+%\usepackage{babel}
+%\newfontfamily\russianfont[Script=Cyrillic]{CMU Serif}
+\usepackage{polyglossia}
+\setmainlanguage{english}
+\lefthyphenmin=2
+\righthyphenmin=3
+\setotherlanguage{macedonian}
+\newfontfamily\macedonianfont[Script=Cyrillic]{CMU Serif}
+
+%% NFSS font specification (New Font Selection Scheme)
+\usepackage{times,mathptmx,courier}
+\usepackage[scaled=.92]{helvet}
+
+\usepackage{xspace}
+
+%% Math or theory people may want to include the handy AMS macros
+\usepackage{amssymb}
+\usepackage{amsmath}
+\usepackage{amsfonts}
+\usepackage{lmodern} % this font family has italics!
+\usepackage{pifont}
+\usepackage{fontawesome}
+\newcommand{\cmark}{\ding{51}}%
+\newcommand{\xmark}{\ding{55}}%
+% Warning symbol - using text mode triangle with exclamation
+\newcommand{\warnmark}{\faWarning}%
+
+%% epigraphs - already loaded by... something
+%\usepackage{epigraph}
+%\usepackage{ebgaramond}
+%\renewcommand\textflush{flushright}
+
+%\usepackage{etoolbox}
+%\makeatletter
+%\newlength\epitextskip
+%\pretocmd{\@epitext}{\em}{}{}
+%\apptocmd{\@epitext}{\em}{}{}
+%\patchcmd{\epigraph}{\@epitext{#1}\\}{\@epitext{#1}\\[\epitextskip]}{}{}
+%\makeatother
+
+%\setlength\epigraphrule{0pt}
+%\setlength\epitextskip{2ex}
+%\setlength\epigraphwidth{.8\textwidth}
+
+%% The pifont package provides access to the elements in the dingbat font.
+%% Use \ding{##} for a particular dingbat (see p7 of psnfss2e.pdf)
+%%   Useful:
+%%     51,52 different forms of a checkmark
+%%     54,55,56 different forms of a cross (saltyre)
+%%     172-181 are 1-10 in open circle (serif)
+%%     182-191 are 1-10 black circle (serif)
+%%     192-201 are 1-10 in open circle (sans serif)
+%%     202-211 are 1-10 in black circle (sans serif)
+%% \begin{dinglist}{##}\item... or dingautolist (which auto-increments)
+%% to create a bullet list with the provided character.
+\usepackage{pifont}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% Configure fonts for XeTeX / XeLaTeX using the fontspec package.
+%% Be sure to check out the fontspec documentation.
+%%\usepackage{fontspec,xltxtra,xunicode}	% required
+\usepackage{fontspec}
+\ifluatex
+  \defaultfontfeatures{Ligatures=TeX} % LuaLaTeX requested
+\else
+  \defaultfontfeatures{Mapping=tex-text}	% recommended
+\fi
+\setmonofont{DejaVu Sans Mono}
+%% Minion Pro and Myriad Pro are shipped with some versions of
+%% Adobe Reader.  Adobe representatives have commented that these
+%% fonts can be used outside of Adobe Reader.
+%\setromanfont[Numbers=OldStyle]{Minion Pro}
+%\setsansfont[Numbers=OldStyle,Scale=MatchLowercase]{Myriad Pro}
+%\setmonofont[Scale=MatchLowercase]{Andale Mono}
+
+%% Other alternatives:
+%\setromanfont[Mapping=tex-text]{Adobe Caslon}
+%\setsansfont[Scale=MatchLowercase]{Gill Sans}
+%\setsansfont[Scale=MatchLowercase,Mapping=tex-text]{Futura}
+%\setmonofont[Scale=MatchLowercase]{Andale Mono}
+%\newfontfamily{\SYM}[Scale=0.9]{Zapf Dingbats}
+\newfontface{\musqueamfont}{DejaVu Sans}
+\newcommand{\musqueam}[1]{{\musqueamfont #1}}
+\newfontface{\emojiFont}{Noto Color Emoji}
+%% END FONTS
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%% spacing management
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\usepackage[protrusion=true,expansion=true]{microtype}
+\microtypecontext{spacing=nofrench}
+\emergencystretch=3em % try 1–3em; set once, near the top of the doc
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%
+%% Recommended packages
+%%
+\usepackage{checkend}	% better error messages on left-open environments
+\usepackage{graphicx}	% for incorporating external images\newcommand{\key}[1]{%
+\usepackage{tikz}
+\usetikzlibrary{arrows,shapes,positioning,calc}
+\usetikzlibrary{shapes.geometric, positioning, decorations.pathmorphing, backgrounds, shadows, fit}
+\usetikzlibrary{arrows.meta}
+\usetikzlibrary{shapes.geometric, shapes.multipart}
+
+
+\newcommand{\key}[1]{%
+  \tikz[baseline=(K.base)]
+    \node[key] (K) {#1};%
+}
+
+\usepackage{eso-pic}
+
+% A switch to control when the landscape numbering is active.
+\newif\ifubclandscapemode\ubclandscapemodefalse
+
+% This command uses TikZ to place the page number at an absolute position
+% on the physical page. The coordinate system is independent of rotation.
+% The 'current page.north east' anchor is the physical top-right corner.
+% We place the number there, inset by 0.75in from each edge.
+\newcommand*\ubclandscapepagenum{%
+  \ifubclandscapemode
+    \leavevmode
+    \begin{tikzpicture}[remember picture, overlay]
+      \node[anchor=center, inner sep=0pt, font=\normalsize,rotate=90]
+        at ([xshift=-0.75in]current page.east)
+        {\thepage};
+    \end{tikzpicture}%
+  \fi
+}
+
+% Add our command to the background of every page shipout routine.
+% The \ifubclandscapemode switch ensures it only does something when we want.
+\AddToShipoutPictureBG{\ubclandscapepagenum}
+
+% The final environment definition.
+\newenvironment{ubclandscape}{%
+  \clearpage
+  \pagestyle{empty}% Suppress the original, incorrect page number.
+  \ubclandscapemodetrue% Activate our absolute-positioned page number.
+  \begin{landscape}%
+}{%
+  \end{landscape}%
+  \clearpage
+  \ubclandscapemodefalse% Deactivate our special numbering.
+  \pagestyle{plain}% Restore the document's default page style.
+}
+
+
+
+
+\usepackage{tcolorbox}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage{pgfplotstable}
+
+%% booktabs: provides some special commands for typesetting tables as used
+%% in excellent journals.  Ignore the examples in the Lamport book!
+\usepackage{booktabs}
+\usepackage{multirow}
+%\usepackage[table,xcdraw]{xcolor}
+\usepackage{adjustbox}
+
+%% listings: useful support for including source code listings, with
+%% optional special keyword formatting.  The \lstset{} causes
+%% the text to be typeset in a smaller sans serif font, with
+%% proportional spacing.
+\usepackage{listings}
+\lstdefinelanguage{AQL}{
+    keywords={FOR,IN,FILTER,RETURN,LET,INSERT,UPDATE,REMOVE},
+    keywordstyle=\color{blue}\bfseries,
+    comment=[l]{//},
+    morecomment=[s]{/*}{*/},
+    string=[b]",
+    sensitive=false
+}
+\lstdefinelanguage{TOML}{
+    morecomment=[l]{\#},
+    morestring=[b]",
+    sensitive=true
+}
+\lstdefinelanguage{markdown}{
+  morecomment=[l]{\#},
+  morecomment=[s]{<!--}{-->},
+  morestring=[b]`,
+  moredelim=[is][\color{blue}\bfseries]{**}{**},
+  moredelim=[is][\color{teal}\itshape]{*}{*},
+  moredelim=[is][\color{gray}]{~~}{~~},
+}
+
+\lstset{
+  language=markdown,
+  basicstyle=\ttfamily\small,
+  columns=fullflexible,
+  breaklines=true,
+  showstringspaces=false,
+  frame=single,
+  backgroundcolor=\color{gray!10},
+  fontadjust,
+}
+
+\usepackage{upquote}
+\lstset{upquote=true, literate={“}{``}1 {”}{''}1 {‘}{'}1 {’}{'}1}
+
+%% The acronym package provides support for defining acronyms, providing
+%% their expansion when first used, and building glossaries.  See the
+%% example in glossary.tex and the example usage throughout the example
+%% document.
+%% NOTE: to use \MakeTextLowercase in the \acsfont command below,
+%%   we *must* use the `nohyperlinks' option -- it causes errors with
+%%   hyperref otherwise.  See Section 5.2 in the ``LaTeX 2e for Class
+%%   and Package Writers Guide'' (clsguide.pdf) for details.
+\usepackage[printonlyused,nohyperlinks]{acronym}
+%% The ubcdiss.cls loads the `textcase' package which provides commands
+%% for upper-casing and lower-casing text.  The following causes
+%% the acronym package to typeset acronyms in small-caps
+%% as recommended by Bringhurst.
+%%
+%% Note: this is making it _lower case_ not small caps.  Figure it out at some
+%% point
+%%\renewcommand{\acsfont}[1]{{\scshape \MakeTextLowercase{#1}}}
+
+%% color: add support for expressing colour models.  Grey can be used
+%% to great effect to emphasize other parts of a graphic or text.
+%% For an excellent set of examples, see Tufte's ``Visual Display of
+%% Quantitative Information'' or ``Envisioning Information.''
+\usepackage{color}
+\definecolor{greytext}{gray}{0.5}
+
+%% comment: provides a new {comment} environment: all text inside the
+%% environment is ignored.
+%%   \begin{comment} ignored text ... \end{comment}
+\usepackage{comment}
+
+%% The natbib package provides more sophisticated citing commands
+%% such as \citeauthor{} to provide the author names of a work,
+%% \citet{} to produce an author-and-reference citation,
+%% \citep{} to produce a parenthetical citation.
+%% We use \citeeg{} to provide examples
+%\usepackage[numbers,sort&compress]{natbib}
+%newcommand{\citeeg}[1]{\citep[e.g.,][]{#1}}
+
+\usepackage[toc,page]{appendix} % for appendices
+
+%\makeatletter
+% 1. Create a counter for our new sectioning level, nested under subsubsection.
+%\newcounter{subsubsubsection}[subsubsection]
+
+% 2. Define how the number should be displayed (e.g., A.1.1.1)
+%\renewcommand{\thesubsubsubsection}{\thesubsubsection.\@arabic\c@subsubsubsection}
+
+% 3. Define the \subsubsubsection command itself.
+%    The parameters are copied from \subsubsection but with the level demoted to 4.
+%    We'll make the font italic to distinguish it visually.
+%\newcommand{\subsubsubsection}{\@startsection{subsubsubsection}{4}{\z@}%
+%                                           {-3.25ex\@plus -1ex \@minus -.2ex}%
+%                                           {1.5ex \@plus .2ex}%
+%                                           {\normalfont\normalsize\itshape}}
+
+% 4. Define how this new level should appear in the Table of Contents.
+%\newcommand{\l@subsubsubsection}{\@dottedtocline{4}{10.0em}{5.0em}}
+%\makeatother
+
+% 5. Tell LaTeX to number this new level and include it in the ToC.
+%\setcounter{secnumdepth}{4}
+%\setcounter{tocdepth}{3}
+
+%\usepackage[backend=biber,style=ieee,sortlocale=en_EN,natbib=true]{biblatex}
+\usepackage[style=ieee,citetracker=true,hyperref=true,backend=biber,maxbibnames=99,maxcitenames=2,mincitenames=1,giveninits=true,uniquename=init,parentracker=true,backref=true,backrefstyle=three,debug=true]{biblatex}
+\DeclareLanguageMapping{macedonian}{russian}
+\addbibresource{bib/indaleko.bib}
+
+
+%% The titlesec package provides commands to vary how chapter and
+%% section titles are typeset.  The following uses more compact
+%% spacings above and below the title.  The titleformat that follow
+%% ensure chapter/section titles are set in singlespace.
+\usepackage[compact]{titlesec}
+\titleformat*{\section}{\singlespacing\raggedright\bfseries\Large}
+\titleformat*{\subsection}{\singlespacing\raggedright\bfseries\large}
+\titleformat*{\subsubsection}{\singlespacing\raggedright\bfseries}
+\titleformat*{\paragraph}{\singlespacing\raggedright\itshape}
+
+\usepackage{titletoc}
+% This command redefines how \section entries are formatted in the ToC.
+% We will turn this "on" only for the appendices.
+% 1. DEFINE THE CORRECT ToC FORMATTING
+% This redefines how \section entries are formatted in the ToC.
+\newcommand{\formatappendixtoc}{%
+  \titlecontents{section}%
+    [0em]% Set to 0 so text starts at the same place as chapters
+    {\addvspace{1em}\mdseries}%
+    {\hspace*{-7.5em}\makebox[7.5em][l]{\appendixname~\thecontentslabel:}\hspace*{0em}}% Back up, create box, return
+    {}%
+    {\titlerule*[.5pc]{.}\contentspage}%
+}
+
+% Define the modified addcontentsline OUTSIDE the \appendix redefinition
+\makeatletter
+\g@addto@macro{\appendix}{%
+  \renewcommand{\thesection}{\@Alph\c@section}%
+  \renewcommand{\thesubsection}{\thesection.\@arabic\c@subsection}%
+
+  % Redefine \section to not write to TOC, then add our custom entry
+  \let\originalsection\section
+  \renewcommand{\section}[2][]{%
+    \ifx\\#1\\  % No optional argument
+      \originalsection*{#2}% Star version doesn't write to TOC
+      \refstepcounter{section}% But we still need to increment the counter
+      \addtocontents{toc}{\protect\contentsline{section}{Appendix \thesection: #2}{\thepage}{}}%
+    \else  % Has optional argument
+      \originalsection*{#2}% Star version
+      \refstepcounter{section}%
+      \addtocontents{toc}{\protect\contentsline{section}{Appendix \thesection: #1}{\thepage}{}}%
+    \fi
+  }%
+}%
+\makeatother
+
+%% The caption package provides support for varying how table and
+%% figure captions are typeset.
+\usepackage[format=hang,indention=-1cm,labelfont={bf},margin=1em]{caption}
+\captionsetup[table]{position=above}
+\captionsetup[figure]{position=above}
+
+%% url: for typesetting URLs and smart(er) hyphenation.
+%% \url{http://...}
+\usepackage{url}
+\urlstyle{sf}	% typeset urls in sans-serif
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%
+%% Possibly useful packages: you may need to explicitly install
+%% these from CTAN if they aren't part of your distribution;
+%% teTeX seems to ship with a smaller base than MikTeX and MacTeX.
+%%
+%\usepackage{pdfpages}	% insert pages from other PDF files
+\usepackage{pdflscape}	% landscape pages with rotated page numbers
+\usepackage{rotating}   % for sidewaystable (single-page landscape tables)
+\usepackage{longtable}	% provide tables spanning multiple pages
+
+\usepackage{array}      % provides new column types for tabular
+\usepackage{seqsplit}   % provides \seqsplit{} for splitting long words
+%\usepackage{chngpage}	% support changing the page widths on demand
+\usepackage{tabularx}	% an enhanced tabular environment
+
+%% enumitem: support pausing and resuming enumerate environments.
+%\usepackage{enumerate}
+\usepackage{enumitem}
+
+%% rotating: provides two environments, sidewaystable and sidewaysfigure,
+%% for typesetting tables and figures in landscape mode.
+\usepackage{rotating}
+%\usepackage{tablefootnote} % must follow rotating for some reason.
+
+%% subfig: provides for including subfigures within a figure,
+%% and includes being able to separately reference the subfigures.
+\usepackage{subfig}
+
+%% Better footnote options
+\usepackage[multiple]{footmisc}
+
+% control numbering
+\usepackage{chngcntr}
+
+\counterwithout{figure}{chapter}
+\counterwithout{table}{chapter}
+\renewcommand{\cftfigpresnum}{Figure~}
+\renewcommand{\cfttabpresnum}{Table~}
+%\renewcommand{\thefigure}{Figure~\arabic{figure}}
+%\renewcommand{\thetable}{Table~\arabic{table}}
+\setlength{\cftfignumwidth}{4.5em}  % or even 5em
+\setlength{\cfttabnumwidth}{4.5em}   % increase from 3em
+\setlength{\cftfigindent}{0em}  % Adjust overall indentation if needed
+\setlength{\cfttabindent}{0em}
+
+%\DeclareCaptionLabelFormat{nolabel}{#2}
+%\captionsetup[figure]{labelformat=nolabel}
+%\captionsetup[table]{labelformat=nolabel}
+%\DeclareCaptionLabelFormat{simple}{#2}
+%\captionsetup{labelformat=simple}
+%\def\figureautorefname{}%
+%\def\tableautorefname{}%
+%\def\Hfigure{Figure~}%  % This might help with the space issue
+%\def\Htable{Table~}%
+
+
+
+%% ragged2e: provides several new new commands \Centering, \RaggedLeft,
+%% \RaggedRight and \justifying and new environments Center, FlushLeft,
+%% FlushRight and justify, which set ragged text and are easily
+%% configurable to allow hyphenation.
+\usepackage{ragged2e}
+\overfullrule=2cm % adds big black bars to overflowing lines
+% problematic words
+\hyphenation{pro-viders mem-o-ry-aligned wheth-er}
+
+
+%% The ulem package provides a \sout{} for striking out text and
+%% \xout for crossing out text.  The normalem and normalbf are
+%% necessary as the package messes with the emphasis and bold fonts
+%% otherwise.
+%\usepackage[normalem,normalbf]{ulem}    % for \sout
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% HYPERREF:
+%% The hyperref package provides for embedding hyperlinks into your
+%% document.  By default the table of contents, references, citations,
+%% and footnotes are hyperlinked.
+%%
+%% Hyperref provides a very handy command for doing cross-references:
+%% \autoref{}.  This is similar to \ref{} and \pageref{} except that
+%% it automagically puts in the *type* of reference.  For example,
+%% referencing a figure's label will put the text `Figure 3.4'.
+%% And the text will be hyperlinked to the appropriate place in the
+%% document.
+%%
+%% Generally hyperref should appear after most other packages
+
+%% The following puts hyperlinks in very faint grey boxes.
+%% The `pagebackref' causes the references in the bibliography to have
+%% back-references to the citing page; `backref' puts the citing section
+%% number.  See further below for other examples of using hyperref.
+%% 2009/12/09: now use `linktocpage' (Jacek Kisynski): GPS now prefers
+%%   that the ToC, LoF, LoT place the hyperlink on the page number,
+%%   rather than the entry text.
+\usepackage[bookmarks,bookmarksnumbered,%
+    allbordercolors={0.8 0.8 0.8},%
+    ]{hyperref}
+% \usepackage{etoolbox} % For patching commands
+
+% This hook adds our redefinitions to the \appendix command.
+\makeatletter
+  \g@addto@macro{\appendix}{%
+    % 1. Redefine \thesection to produce a capital letter (A, B, C...).
+    % This is for the main text and bookmarks.
+    \renewcommand{\thesection}{\@Alph\c@section}%
+    \renewcommand{\thesubsection}{\thesection.\@arabic\c@subsection}%
+    % 2. Completely redefine the ToC command \l@section.
+    % This new definition will produce the correct "Appendix A: Title" format
+    % and will not have an hbox overflow.
+    \renewcommand*\l@section[2]{%
+      \ifnum\c@tocdepth>0\relax
+        \par
+        \setlength\@tempdima{8em}%
+        \begingroup
+          % Temporarily redefine \numberline just for this entry
+          \let\oldnumberline\numberline
+          \renewcommand{\numberline}[1]{\oldnumberline{\appendixname~##1:}}%
+          \parindent \z@ \rightskip \@pnumwidth
+          \parfillskip -\@pnumwidth
+          \leavevmode \mdseries
+          \advance\leftskip\@tempdima
+          \hskip -\leftskip
+          {#1}\nobreak\hfil \nobreak\hb@xt@\@pnumwidth{\hss #2}\par
+        \endgroup  % \numberline reverts when we exit the group
+    \fi
+  }%
+  \typeout{APPENDIX MACRO MODIFIED}% Add this at the end
+}%
+\makeatother
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+% Keep your document depth settings.
+\setcounter{secnumdepth}{4}
+\setcounter{tocdepth}{3}
+\hypersetup{bookmarksdepth=3}
+
+%% The following change how the the back-references text is typeset in a
+%% bibliography when `backref' or `pagebackref' are used
+%%
+%% Change \nocitations if you'd like some text shown where there
+%% are no citations found (e.g., pulled in with \nocite{xxx})
+\newcommand{\nocitations}{\relax}
+%%\newcommand{\nocitations}{No citations}
+%%
+%\renewcommand*{\backref}[1]{}% necessary for backref < 1.33
+%\renewcommand*{\backrefsep}{,~}%
+%\renewcommand*{\backreftwosep}{,~}% ', and~'
+%\renewcommand*{\backreflastsep}{,~}% ' and~'
+%\renewcommand*{\backrefalt}[4]{%
+%\textcolor{greytext}{\ifcase #1%
+%\nocitations%
+%\or
+%\(\rightarrow\) page #2%
+%\else
+%\(\rightarrow\) pages #2%
+%\fi}}
+
+
+%% The following uses most defaults, which causes hyperlinks to be
+%% surrounded by colourful boxes; the colours are only visible in
+%% PDFs and don't show up when printed:
+%\usepackage[bookmarks,bookmarksnumbered]{hyperref}
+
+%% The following disables the colourful boxes around hyperlinks.
+%\usepackage[bookmarks,bookmarksnumbered,pdfborder={0 0 0}]{hyperref}
+
+%% The following disables all hyperlinking, but still enabled use of
+%% \autoref{}
+%\usepackage[draft]{hyperref}
+
+%% The following commands causes chapter and section references to
+%% uppercase the part name.
+\renewcommand{\chapterautorefname}{Chapter}
+\renewcommand{\sectionautorefname}{Section}
+\renewcommand{\subsectionautorefname}{Section}
+\renewcommand{\subsubsectionautorefname}{Section}
+
+%% If you have long page numbers (e.g., roman numbers in the
+%% preliminary pages for page 28 = xxviii), you might need to
+%% uncomment the following and tweak the \@pnumwidth length
+%% (default: 1.55em).  See the tocloft documentation at
+%% http://www.ctan.org/tex-archive/macros/latex/contrib/tocloft/
+% \makeatletter
+% \renewcommand{\@pnumwidth}{3em}
+% \makeatother
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%
+%% Some special settings that controls how text is typeset
+%%
+% \raggedbottom		% pages don't have to line up nicely on the last line
+% \sloppy		% be a bit more relaxed in inter-word spacing
+% \clubpenalty=10000	% try harder to avoid orphans
+% \widowpenalty=10000	% try harder to avoid widows
+% \tolerance=1000
+
+%% add chapter overviews
+\usepackage{mdframed}
+\usepackage{lipsum}
+
+%% makeindex support
+\usepackage{makeidx}
+\makeindex
+
+\newenvironment{chapteroverview}
+    {\begin{mdframed}[skipabove=10pt,skipbelow=10pt]
+    \small\noindent\textbf{Chapter Overview}\\\vspace{0.5em}}
+    {\end{mdframed}}
+
+%% And include some of our own useful macros
+\input{chapters/macros}
+%% for autogenerated tables in Chapter 7 (Implementation)
+%%\NewDocumentCommand{\code}{v}{%
+%%    \texttt{\seqsplit{#1}\xspace}%
+%%}
+%%\newcommand{\codewrap}[1]{\texttt{\seqsplit{#1}\xspace}}
+% Use breakable, non-hyperlinked paths for code mappings
+\usepackage{xurl}  % extended URL/path line-breaking
+\newcommand{\codewrap}[1]{\nolinkurl{#1}\xspace}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%
+%% Document meta-data: be sure to also change the \hypersetup information
+%%
+
+\title{\system}
+\subtitle{the unified personal index}
+
+\author{William Anthony Mason}
+%\previousdegree{S.B. Mathematics, University of Chicago, 1987}
+%\previousdegree{MSc. Computer Science, Georgia Institute of Technology, 2017}
+
+% What is this dissertation for?
+\degreetitle{Doctor of Philosophy}
+
+\institution{The University of British Columbia}
+\campus{Vancouver}
+
+\faculty{The Faculty of Graduate and Postdoctoral Studies}
+\department{Computer Science}
+\submissionmonth{August}
+\submissionyear{2025}
+
+% details of your examining committee
+%\examiningcommittee{Sathish Gopalakrishnan, Electrical and Computer Engineering, UBC}{Examination Chair}
+\examiningcommittee{Margo Seltzer, Professor, Computer Science, the University of British Columbia}{Co-Supervisor}
+\examiningcommittee{Ada Gavrilovska, Professor, College of Computing, the Georgia Institute of Technology}{Co-Supervisor}
+\examiningcommittee{Alexandra Fedorova, Professor, Electrical and Computer Engineering, the University of British Columbia}{Supervisory Committee Member}
+\examiningcommittee{Joanna McGrenere, Professor, Computer Science, the University of British Columbia}{University Examiner}
+\examiningcommittee{Julia Bullard, Associate Professor, Computer Science, the University of British Columbia}{University Examiner}
+\examiningcommittee{Philip Guo, Professor, Cognitive Science, Design, and Computer Science, the University of California San Diego}{External Examiner}
+\supervisorycommittee{Norm Hutchinson, Professor, Computer Science, the University of British Columbia}{Supervisory Committee Member}
+\supervisorycommittee{Andrew Warfield, Adjunct Professor, Computer Science, the University of British Columbia, Vice President \& Distinguished Principal Engineer, Amazon}{Supervisory Committee Member}
+
+%% hyperref package provides support for embedding meta-data in .PDF
+%% files
+\hypersetup{
+  pdftitle={Indaleko: The Unified Personal Index},
+  pdfauthor={William Anthony Mason},
+  pdfsubject={PhD Dissertation, University of British Columbia, 2025},
+  pdfkeywords={personal information management, information retrieval, human-computer interaction, metadata, context-aware computing, privacy, unified index, human-memory aligned systems, finding, storage search, data organization, activity context, memory anchors},
+  bookmarksdepth=3
+}
+
+
+% These are marks for inserting comments. Feel free to edit as needed!
+\newcommand{\nb}[2]{{\yellowbox{#1}\triangles{#2}}}
+\newcommand{\nbc}[3]{
+ {\colorbox{#3}{\bfseries\sffamily\scriptsize\textcolor{white}{#1}}}
+ {\textcolor{#3}{\sf\small$\blacktriangleright$\textit{#2}$\blacktriangleleft$}}}
+\newcommand{\version}{\emph{\scriptsize\id}}
+\newcommand{\ugh}[1]{#1} % please rephrase
+\newcommand{\ins}[1]{#1} % please insert
+\newcommand{\del}[1]{} % please delete
+\newcommand{\chg}[2]{#2} % please change
+\renewcommand{\nb}[2]{\nbc{#1}{#2}{orange}}
+
+% Tony
+\definecolor{tmcolor}{rgb}{0.5,0,0.5}
+\newcommand\tm[1]{\nbc{TM}{#1}{tmcolor}}
+
+% Margo
+\definecolor{miscolor}{rgb}{0.4,0.6,0.2}
+\newcommand\MIS[1]{\nbc{MIS}{#1}{miscolor}}
+
+% Ada
+\definecolor{adacolor}{rgb}{1.0, 0.5, 0.5}
+\newcommand\ada[1]{\nbc{AG}{#1}{adacolor}}
+
+% Sasha
+\definecolor{sfcolor}{rgb}{0.2,0.0,0.5}
+\newcommand\sasha[1]{\nbc{SF}{#1}{sfcolor}}
+
+% Reto
+\definecolor{retocolor}{rgb}{1.0,0.49,0.0}
+\newcommand\reto[1]{\nbc{RA}{#1}{retocolor}}
+
+% Surbhi
+\definecolor{spcolor}{rgb}{0.0,0.4,1.0}
+\renewcommand\sp[1]{\nbc{SP}{#1}{spcolor}}
+
+% Swati
+\definecolor{jncolor}{rgb}{0.5,0.4,1.0}
+\newcommand\jkn[1]{\nbc{JN}{#1}{jncolor}}
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%
+%% The document content
+%%
+
+%% LaTeX's \includeonly commands causes any uses of \include{} to only
+%% include files that are in the list.  This is helpful to produce
+%% subsets of your thesis (e.g., for committee members who want to see
+%% the dissertation chapter by chapter).  It also saves time by
+%% avoiding reprocessing the entire file.
+%\includeonly{intro,conclusions}
+%\includeonly{discussion}
+
+%% Khipu image for chapter end pages
+\newcommand{\chapterendkhipu}{%
+  \cleardoublepage
+  \thispagestyle{empty}
+  \vspace*{\fill}
+  \begin{center}
+    \includegraphics[width=0.3\textwidth]{figures/khipu.png}
+  \end{center}
+  \vspace*{\fill}
+  \clearpage
+}
+
+%% Alternative version that only adds khipu if on even page
+%%\newcommand{\addkhipuifneeded}{%
+%%  \ifodd\value{page}
+%%    % We're on an odd page, so the next (even) page will be blank
+%%    \clearpage
+%%    \thispagestyle{empty}
+%%    \vspace*{\fill}
+%%    \begin{center}
+%%      \includegraphics[width=0.9\textwidth]{figures/khipu.png}
+%%    \end{center}
+%%    \vspace*{\fill}
+%%  \else
+%%    % We're on an even page, no blank page needed
+%%  \fi
+%%}
+%% leave it empty for the G+PS version
+\newcommand{\addkhipuifneeded}{}
+
+\makeatletter
+\typeout{Testing l@section before document: \meaning\l@section}
+\makeatother
+
+% to match G+PS requirements document
+%
+\renewcommand{\contentsname}{Table of Contents}
+
+% --- LoF/LoT: no leading space, proper "Figure 1" / "Table 1"
+\makeatletter
+% 1) measure label widths and kill the default left indent
+\newlength{\loflabelwd}
+\newlength{\lotlabelwd}
+\AtBeginDocument{%
+  \settowidth{\loflabelwd}{\figurename~9999}%
+  \settowidth{\lotlabelwd}{\tablename~9999}%
+  \renewcommand*\l@figure{\@dottedtocline{1}{0em}{\loflabelwd}}%
+  \renewcommand*\l@table{\@dottedtocline{1}{0em}{\lotlabelwd}}%
+}
+
+% 2) put the prefix *inside* the number box for the lists
+\let\orig@lof\listoffigures
+\let\orig@lot\listoftables
+\renewcommand{\listoffigures}{%
+  \begingroup
+    \let\orig@numberline\numberline
+    \renewcommand{\numberline}[1]{\orig@numberline{\figurename~##1}}%
+    \orig@lof
+  \endgroup
+}
+\renewcommand{\listoftables}{%
+  \begingroup
+    \let\orig@numberline\numberline
+    \renewcommand{\numberline}[1]{\orig@numberline{\tablename~##1}}%
+    \orig@lot
+  \endgroup
+}
+\makeatother
+
+\newcommand{\descitem}[2]{%
+  \item[] \textbf{#1:}\\ #2
+}%
+
+\begin{document}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% From Thesis Components: Tradtional Thesis
+%% <http://www.grad.ubc.ca/current-students/dissertation-thesis-preparation/order-components>
+
+% Preliminary Pages (numbered in lower case Roman numerals)
+%    1. Title page (mandatory)
+\maketitle
+
+%    2. Committee page (mandatory): lists supervisory committee and,
+%    if applicable, the examining committee
+\makecommitteepage
+
+%    3. Abstract (mandatory - maximum 350 words)
+\include{draftchapters/abstract}
+\addkhipuifneeded
+\cleardoublepage
+
+%    4. Lay Summary (Effective May 2017, mandatory - maximum 150 words)
+\include{laysummary}
+\addkhipuifneeded
+%\cleardoublepage
+
+%    5. Preface
+\include{preface}
+%\cleardoublepage
+
+% Margo asked me to omit the extra ``stuff'' so I have.
+
+%    6. Table of contents (mandatory - list all items in the preliminary pages
+%    starting with the abstract, followed by chapter headings and
+%    subheadings, bibliographies and appendices)
+\tableofcontents
+\cleardoublepage	% required by tocloft package
+
+%    7. List of tables (mandatory if thesis has tables)
+\listoftables
+\addkhipuifneeded
+\cleardoublepage	% required by tocloft package
+
+%    8. List of figures (mandatory if thesis has figures)
+\listoffigures
+\cleardoublepage	% required by tocloft package
+
+%    9. List of illustrations (mandatory if thesis has illustrations)
+%   10. Lists of symbols, abbreviations or other (optional)
+
+%   11. Glossary (optional)
+\input{appendices/glossary}	% always input, since other macros may rely on it
+
+\textspacing		% begin one-half or double spacing
+
+%   12. Acknowledgements (optional)
+\include{acknowledgements}
+
+%   13. Dedication (optional)
+\include{dedication}
+
+% Body of Thesis (not all sections may apply)
+\mainmatter
+
+\acresetall	% reset all acronyms used so far
+
+%% https://blogs.ubc.ca/educ500/files/2012/07/researchproposal.pdf
+
+%    1. Introduction
+%\include{chapters/intro}
+\include{draftchapters/intro}
+
+%    2. Main body
+% Generally recommended to put each chapter into a separate file
+\include{draftchapters/background}
+
+\include{draftchapters/status-quo}
+%\include{draftchapters/challenges}
+
+%\include{draftchapters/semantics}
+
+
+\include{draftchapters/upi}
+%\include{draftchapters/activitycontext} % Merged into UPI chapter as Section 5
+
+\include{draftchapters/implementation}
+
+%\include{draftchapters/human-centric}
+%\include{draftchapters/potential}
+
+%\include{draftchapters/eval}
+\include{draftchapters/eval2}
+%\include{draftchapters/old-evaluation}
+%\include{draftchapters/evaluation}
+
+\include{draftchapters/related-work}
+\include{draftchapters/conclusion}
+
+%\include{writingschedule}
+
+%    3. Notes
+%    4. Footnotes
+
+%    5. Bibliography
+% \nocite{*}
+\begin{singlespace}
+    \raggedright
+    \clearpage  % Ensures TOC entry points to correct page
+    \cleardoublepage
+    \phantomsection
+    \addcontentsline{toc}{chapter}{Bibliography}
+    \printbibliography
+    %\bibliographystyle{abbrvnat}
+    %\bibliography{bib/indaleko}
+\end{singlespace}
+
+%\appendix
+%    6. Appendices (including copies of all required UBC Research
+%       Ethics Board's Certificates of Approval)
+%\include{reb-coa}	% pdfpages is useful here
+%\include{chapters/appendix}
+
+\appendix
+\include{appendices/main}
+
+
+%\backmatter
+%    7. Index
+% See the makeindex package: the following page provides a quick overview
+% <http://www.image.ufl.edu/help/latex/latex_indexes.shtml>
+%\include{index}
+
+
+\end{document}

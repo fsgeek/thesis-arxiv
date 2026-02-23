@@ -1,0 +1,55 @@
+
+\begin{ubclandscape}
+\begin{table}
+    \caption[Synthetic Data Queries]{Complete set of synthetic data queries used for evaluation.}
+    \label{tab:synthetic-queries}
+    \centering
+    \resizebox{0.9\textheight}{!}{%
+        \begin{tabular}{|c|p{8.5cm}|c|c|c|c|c|c|c|c|c|c|c|c|c|c|c|c|c|c|c|c|c|c|c|c|c|c|c|c|c|c|c|c|c|}
+        \toprule
+        ID & Query & \rotatebox{90}{activity\_context} & \rotatebox{90}{collaboration} & \rotatebox{90}{connectivity} & \rotatebox{90}{context} & \rotatebox{90}{device} & \rotatebox{90}{device\_config} & \rotatebox{90}{file\_access} & \rotatebox{90}{file\_creation} & \rotatebox{90}{file\_edit} & \rotatebox{90}{filetype} & \rotatebox{90}{fuzzy\_location} & \rotatebox{90}{geo\_activity} & \rotatebox{90}{geolocation} & \rotatebox{90}{indirect\_reference} & \rotatebox{90}{machine\_config} & \rotatebox{90}{mood\_context} & \rotatebox{90}{music} & \rotatebox{90}{music\_activity} & \rotatebox{90}{named\_entity} & \rotatebox{90}{negation\_logic} & \rotatebox{90}{network} & \rotatebox{90}{posix} & \rotatebox{90}{realworld\_event} & \rotatebox{90}{semantic} & \rotatebox{90}{structured\_content} & \rotatebox{90}{temporal} & \rotatebox{90}{temporal\_ambiguity} & \rotatebox{90}{temporal\_fuzzy} & \rotatebox{90}{temporal\_linked} & \rotatebox{90}{temporal\_overlap} & \rotatebox{90}{time} & \rotatebox{90}{timestamp} & \rotatebox{90}{vague\_context} \\
+        \midrule
+        1 & Find all `.docx` files I created late at night last weekend. &  &  &  &  &  &  &  &  &  & \cellcolor{gray!20}\checkmark &  &  &  &  &  &  &  &  &  &  &  & \cellcolor{gray!20}\checkmark &  &  &  &  & \cellcolor{gray!20}\checkmark &  &  &  & \cellcolor{gray!20}\checkmark &  &  \\
+        \midrule
+        2 & Show me files I looked at while listening to Taylor Swift on my laptop. &  &  &  &  &  &  &  &  &  &  &  &  &  &  & \cellcolor{gray!20}\checkmark &  &  & \cellcolor{gray!20}\checkmark &  &  &  &  &  &  &  &  &  &  &  & \cellcolor{gray!20}\checkmark &  &  &  \\
+        \midrule
+        3 & What did I work on while I was in Nairobi last year? &  &  &  & \cellcolor{gray!20}\checkmark &  &  &  &  &  &  &  & \cellcolor{gray!20}\checkmark &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  & \cellcolor{gray!20}\checkmark &  \\
+        \midrule
+        4 & I need those reports about the widget recall remember, the ones with charts. &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  & \cellcolor{gray!20}\checkmark & \cellcolor{gray!20}\checkmark &  &  &  &  &  &  &  & \cellcolor{gray!20}\checkmark \\
+        \midrule
+        5 & Pull up everything I edited on my iPad in January. &  &  &  &  &  &  &  &  & \cellcolor{gray!20}\checkmark &  &  &  &  &  & \cellcolor{gray!20}\checkmark &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  & \cellcolor{gray!20}\checkmark &  &  \\
+        \midrule
+        6 & I was definitely *not* working on any PDFs just the spreadsheets. &  &  &  &  &  &  &  &  &  & \cellcolor{gray!20}\checkmark &  &  &  &  &  &  &  &  &  & \cellcolor{gray!20}\checkmark &  & \cellcolor{gray!20}\checkmark &  &  &  &  &  &  &  &  &  &  &  \\
+        \midrule
+        7 & What files did I download while traveling through BC? &  &  &  &  &  &  & \cellcolor{gray!20}\checkmark &  &  &  & \cellcolor{gray!20}\checkmark & \cellcolor{gray!20}\checkmark &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  \\
+        \midrule
+        8 & When I was blasting heavy metal those late-night rants I typed out. &  &  &  &  &  &  &  & \cellcolor{gray!20}\checkmark &  &  &  &  &  &  &  & \cellcolor{gray!20}\checkmark &  & \cellcolor{gray!20}\checkmark &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  \\
+        \midrule
+        9 & The thing I wrote about the unicorn startup pitch had diagrams and buzzwords. &  &  &  &  &  &  &  &  &  &  &  &  &  & \cellcolor{gray!20}\checkmark &  &  &  &  &  &  &  &  &  & \cellcolor{gray!20}\checkmark & \cellcolor{gray!20}\checkmark &  &  &  &  &  &  &  &  \\
+        \midrule
+        10 & Give me everything created during the power outage last March, from my desktop. &  &  &  &  &  &  &  &  &  &  &  &  &  &  & \cellcolor{gray!20}\checkmark &  &  &  &  &  &  & \cellcolor{gray!20}\checkmark & \cellcolor{gray!20}\checkmark &  &  &  &  &  &  &  &  & \cellcolor{gray!20}\checkmark &  \\
+        \midrule
+        11 & Find the presentation I shared with Dr. Jones right after our last meeting. &  & \cellcolor{gray!20}\checkmark &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  & \cellcolor{gray!20}\checkmark &  & \cellcolor{gray!20}\checkmark &  &  &  &  &  &  &  \\
+        \midrule
+        12 & Where's that PDF I opened right before my flight to Mexico City? &  &  &  &  &  &  &  &  &  & \cellcolor{gray!20}\checkmark &  &  & \cellcolor{gray!20}\checkmark &  &  &  &  &  &  &  &  &  &  &  &  & \cellcolor{gray!20}\checkmark &  &  &  &  &  &  &  \\
+        \midrule
+        13 & Show me the notes I took during the workshop in Oaxaca. & \cellcolor{gray!20}\checkmark &  &  &  &  &  &  &  &  &  &  &  & \cellcolor{gray!20}\checkmark &  &  &  &  &  &  &  &  &  &  & \cellcolor{gray!20}\checkmark &  &  &  &  &  &  &  &  &  \\
+        \midrule
+        14 & Which files did I access while connected to my home Wi-Fi last week? &  &  &  &  &  & \cellcolor{gray!20}\checkmark &  &  &  &  &  &  &  &  &  &  &  &  &  &  & \cellcolor{gray!20}\checkmark &  &  &  &  &  &  &  &  &  & \cellcolor{gray!20}\checkmark &  &  \\
+        \midrule
+        15 & I'm looking for the spreadsheet about vendor invoices maybe from early February. &  &  &  &  &  &  &  &  &  & \cellcolor{gray!20}\checkmark &  &  &  &  &  &  &  &  &  &  &  &  &  & \cellcolor{gray!20}\checkmark &  &  &  & \cellcolor{gray!20}\checkmark &  &  &  &  &  \\
+        \midrule
+        16 & Show me any documents related to project `Zephyr' that I worked on from my phone. &  &  &  &  & \cellcolor{gray!20}\checkmark &  &  &  &  &  &  &  &  &  &  &  &  &  & \cellcolor{gray!20}\checkmark &  &  &  &  & \cellcolor{gray!20}\checkmark &  &  &  &  &  &  &  &  &  \\
+        \midrule
+        17 & Find the audio recording from the interview I did in Coyoacán. & \cellcolor{gray!20}\checkmark &  &  &  &  &  &  &  &  & \cellcolor{gray!20}\checkmark &  &  & \cellcolor{gray!20}\checkmark &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  \\
+        \midrule
+        18 & What images did I view on my tablet on the same day I uploaded those marketing assets? &  &  &  &  & \cellcolor{gray!20}\checkmark &  &  &  &  & \cellcolor{gray!20}\checkmark &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  & \cellcolor{gray!20}\checkmark &  &  &  &  \\
+        \midrule
+        19 & Give me everything I wrote while listening to ambient noise playlists. & \cellcolor{gray!20}\checkmark &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  & \cellcolor{gray!20}\checkmark &  &  &  &  &  &  & \cellcolor{gray!20}\checkmark &  &  &  &  &  &  &  &  &  \\
+        \midrule
+        20 & Which PDFs did I annotate while offline last weekend? &  &  & \cellcolor{gray!20}\checkmark &  &  &  &  &  &  & \cellcolor{gray!20}\checkmark &  &  &  &  &  &  &  &  &  &  &  &  &  &  &  & \cellcolor{gray!20}\checkmark &  &  &  &  &  &  &  \\
+        \bottomrule
+        \end{tabular}%
+    }
+    \end{table}
+\end{ubclandscape}

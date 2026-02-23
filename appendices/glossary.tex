@@ -1,0 +1,59 @@
+% Glossary Appendix
+\chapter{Glossary}\label{app:glossary}
+
+This glossary provides definitions of key technical terms and concepts used throughout this thesis, with references to their first or most complete definitions within the main text.
+
+\begin{description}
+
+    \descitem{\textbf{Ablation Study}}{An experimental methodology that systematically removes components or features to measure their individual contributions to system performance. In this thesis, the ablation study progressively removes memory anchor categories (temporal, spatial, social, etc.) to quantify each component's impact on retrieval precision. First introduced in \autoref{sec:eval-ablation}.}
+
+    \descitem{\textbf{Activity Stream}}{The temporal sequence of user interactions, behaviors, and environmental changes that provides contextual metadata for information retrieval. Activity streams capture concurrent applications, communication patterns, media consumption, and task-related activities that form part of the experiential metadata used by memory anchors. This term replaces the earlier ``activity data'' terminology. Referenced throughout \autoref{sec:upi:memory-anchor}. \textbf{Note}: In the implementation code, these are referred to as 'activity data' - the terminology was updated for clarity.}
+
+    \descitem{\textbf{ArangoDB}}{A multi-model NoSQL database that combines document, graph, and key-value data models in a single system. Indaleko uses ArangoDB to store and query the interconnected metadata relationships that enable memory-aligned retrieval. Its graph capabilities are particularly suited for representing the complex relationships between objects, memory anchors, and semantic entities. Implementation details in \autoref{sec:implementation:indexing-storage}.}
+
+    \descitem{\textbf{Cognitive Friction}}{The mental effort required to translate natural memory cues into system-specific queries, navigate inconsistent interfaces, and mentally reconstruct fragmented results into meaningful information. This friction arises from the fundamental mismatch between how humans remember information (through contextual associations) and how current systems require users to search for it. Defined in \autoref{def:cognitive-friction}.}
+
+    \descitem{\textbf{Collector}}{A specialized component in \system{} that extracts metadata from diverse sources (local file systems, cloud storage, activity streams) while preserving memory-relevant signals before normalization. Collectors focus on comprehensive data capture without imposing structural constraints. See also \emph{Recorder}. Described in \autoref{sec:implementation:collection-extraction}.}
+
+    \descitem{\textbf{Episodic Memory}}{A type of human memory that stores personal experiences with their associated temporal, spatial, and contextual information. Unlike semantic memory (which stores facts), episodic memory preserves the ``when, where, why, how and with whom'' of experiences. The UPI architecture directly models episodic memory patterns to enable retrieval based on how humans naturally remember. Theoretical foundation discussed in \autoref{sec:background:memory-models}.}
+
+    \descitem{\textbf{Exemplar Queries (Q1-Q6)}}{Six representative queries used throughout the evaluation to demonstrate the UPI's capabilities across different memory patterns and metadata requirements:
+        \begin{itemize}
+            \item Q1: Documents containing ``report'' (content-based)
+            \item Q2: Files edited on mobile devices while traveling (mobility + temporal)
+            \item Q3: Documents shared with Dr. Okafor (social context)
+            \item Q4: Files from vacation in Bali (temporal + spatial context)
+            \item Q5: Photos taken near home (spatial context)
+            \item Q6: Recently accessed PDFs (temporal + access pattern context)
+        \end{itemize}
+        These queries illustrate how memory-aligned retrieval integrates multiple metadata types. Introduced in \autoref{tab:metadata-requirements}.
+    }
+
+    \descitem{\textbf{Information Fragmentation}}{The distribution of personal digital information across multiple isolated storage platforms, applications, and services, creating retrieval challenges when information relevant to a single query exists in different silos. The UPI addresses fragmentation by creating a unified index across all sources. Problem detailed in \autoref{sec:failures:fragmentation-federation}.}
+
+    \descitem{\textbf{Khipu}}{An ancient Inca recording system using knotted strings to encode and preserve information through spatial, temporal, and categorical patterns. Khipu demonstrates that effective information systems can operate through contextual relationships rather than alphabetic encoding, serving as a historical precedent for the UPI's emphasis on relational and positional metadata over content-based indexing. The khipu metaphor illustrates how information can be meaningfully organized through structural relationships that mirror human memory patterns~\cite{hyland2025stable}.}
+
+    \descitem{\textbf{Indaleko}}{The prototype implementation system that demonstrates the UPI architecture's feasibility. Named after a Basque mythological figure who finds lost things, Indaleko implements the collectors, recorders, and query systems that realize the UPI's memory-aligned approach on real-world data. Implementation described in \autoref{chap:implementation}.}
+
+    \descitem{\textbf{Memory Anchor}}{Comprehensive contextual metadata that captures the rich environmental and behavioral context surrounding information interactions, including temporal context (when), spatial context (where), social context (with whom), task context (what activity), and environmental context. Memory anchors encompass what was previously termed ``activity context'' in earlier versions of this work, providing a more comprehensive framework for contextual retrieval. Memory anchors enable retrieval based on natural memory cues rather than storage attributes, implementing the UPI's memory-aligned approach. Detailed in \autoref{sec:upi:memory-anchor}.
+    \textbf{Note}: In the implementation code, these are referred to as 'activity context' - the terminology was updated in this thesis to avoid confusion with other uses of 'context'.}
+
+    \descitem{\textbf{Memory-Aligned Architecture}}{A systems design approach that structures technical components to mirror documented patterns of human memory, particularly episodic memory processes. Rather than organizing information around storage hierarchies or application boundaries, memory-aligned architecture prioritizes contextual associations, temporal sequences, and experiential metadata that align with how humans naturally encode and retrieve memories. The UPI exemplifies this approach. Conceptual foundations presented in \autoref{sec:upi:conceptual-foundations}.}
+
+    \descitem{\textbf{Recorder}}{A component that transforms raw output from collectors into normalized, semantically-tagged data suitable for database storage. Recorders handle schema validation, UUID semantic mapping, compression, and formatting for ArangoDB. Together with collectors, they implement the two-stage data ingestion pipeline. See also \emph{Collector}. Described in \autoref{sec:implementation:collection-extraction}.}
+
+    \descitem{\textbf{Schema-Agnostic}}{A design characteristic that enables systems to accommodate diverse data types and structures without requiring predefined schemas or rigid metadata formats. \system{}'s indexing architecture balances schema-agnostic flexibility with performant query execution, allowing integration of heterogeneous data sources while maintaining retrieval efficiency. Discussed in \autoref{sec:implementation:indexing-storage}.}
+
+    \descitem{\textbf{Semantic Decoupling}}{A privacy-preserving architectural technique that separates semantic meaning from functional identity through UUID-based mappings. This approach enables rich cross-system integration while maintaining privacy by ensuring that individual metadata fields cannot be interpreted without access to private mapping tables. Paradoxically, this privacy protection enhanced system flexibility by enabling more extensible metadata integration. Referenced in \autoref{sec:conclusion:synthesis}.}
+
+    \descitem{\textbf{Semantic Metadata}}{Content-derived information extracted through analytical processes including natural language processing, computer vision, and domain-specific analysis. Examples include extracted entities (people, organizations, locations), topics, keywords, and inferred relationships between documents. Semantic metadata enables retrieval based on meaning rather than just storage location. Defined in \autoref{sec:upi:metadata-integration}.}
+
+    \descitem{\textbf{Storage Metadata}}{Traditional file system and object attributes including filenames, paths, timestamps (creation, modification, access), file sizes, MIME types, and permissions. While limited as memory cues on their own, storage metadata provides the foundational temporal anchors essential for episodic memory alignment. The UPI normalizes these attributes across heterogeneous platforms. Defined in \autoref{sec:upi:metadata-integration}.}
+
+    \descitem{\textbf{Storage Silos}}{Isolated storage platforms and applications that maintain their own organizational schemes, search interfaces, and data formats without sharing information with other systems. Examples include separate cloud services (Dropbox, Google Drive), local file systems, and application-specific storage. The proliferation of storage silos creates the fragmentation problem that the UPI addresses. Problem described in \autoref{ch:status-quo}.}
+
+    \descitem{\textbf{UPI (Unified Personal Index)}}{The central architectural contribution of this thesis: a memory-aligned indexing system that integrates storage, semantic, and memory anchor metadata to enable retrieval based on natural human memory patterns. The UPI bridges episodic memory models with distributed systems design, supporting contextual queries, partial recall, and associative retrieval across heterogeneous information sources. The UPI serves as foundational infrastructure for memory-aligned applications rather than being an end-user application itself. Architecture detailed in \autoref{ch:upi}.}
+
+    \descitem{\textbf{UUID (Universally Unique Identifier)}}{A 128-bit identifier that guarantees uniqueness across systems without central coordination. The UPI uses UUIDs as privacy-preserving identifiers that enable semantic decoupling - separating functional identity from semantic meaning to protect user privacy while maintaining rich metadata relationships. Privacy model detailed in \autoref{app:privacy}.}
+
+\end{description}
